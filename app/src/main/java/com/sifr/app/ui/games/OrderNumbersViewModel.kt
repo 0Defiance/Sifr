@@ -1,8 +1,6 @@
 package com.sifr.app.ui.games
 
 import android.app.Application
-import android.media.AudioManager
-import android.media.ToneGenerator
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sifr.app.data.ActivityProgress
@@ -27,6 +25,8 @@ data class OrderRound(
 )
 
 data class OrderNumbersUiState(
+    val started: Boolean = false,
+    val level: GameLevel = GameLevel.FACILE,
     val rounds: List<OrderRound> = emptyList(),
     val currentIndex: Int = 0,
     val picked: List<Int> = emptyList(),
@@ -46,9 +46,9 @@ data class OrderNumbersUiState(
 class OrderNumbersViewModel(application: Application) : AndroidViewModel(application) {
     private val store = SifrProgress.get(application)
     private val settingsStore = SifrSettings.get(application)
+    private val sound = GameSound()
     private var soundEnabled = true
     private var activeProfile = "Lina"
-    private var toneGenerator: ToneGenerator? = null
 
     init {
         viewModelScope.launch {
@@ -59,7 +59,7 @@ class OrderNumbersViewModel(application: Application) : AndroidViewModel(applica
         }
     }
 
-    private val _uiState = MutableStateFlow(OrderNumbersUiState(rounds = buildRounds()))
+    private val _uiState = MutableStateFlow(OrderNumbersUiState())
     val uiState: StateFlow<OrderNumbersUiState> = _uiState.asStateFlow()
 
     val progress: StateFlow<ActivityProgress> = settingsStore.settings
@@ -68,43 +68,29 @@ class OrderNumbersViewModel(application: Application) : AndroidViewModel(applica
         .flatMapLatest { profile -> store.progress(profile).map { it.order } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActivityProgress())
 
+    fun start(level: GameLevel) {
+        _uiState.value = OrderNumbersUiState(
+            started = true,
+            level = level,
+            rounds = buildRounds(level),
+        )
+    }
+
     fun tap(value: Int) {
         val state = _uiState.value
-        if (state.finished || state.roundComplete) return
+        if (!state.started || state.finished || state.roundComplete) return
         val sorted = state.currentRound.numbers.sorted()
         val expected = sorted[state.picked.size]
         if (value == expected) {
             val nextPicked = state.picked + value
             _uiState.value = state.copy(picked = nextPicked, wrongTap = false)
             if (nextPicked.size == sorted.size) {
-                playFeedback(true)
+                sound.play(true, soundEnabled)
             }
         } else {
             _uiState.value = state.copy(wrongTap = true, roundHasError = true)
-            playFeedback(false)
+            sound.play(false, soundEnabled)
         }
-    }
-
-    private fun playFeedback(correct: Boolean) {
-        if (!soundEnabled) return
-        try {
-            val generator = toneGenerator ?: ToneGenerator(AudioManager.STREAM_MUSIC, 70)
-                .also { toneGenerator = it }
-            generator.startTone(
-                if (correct) ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_NACK,
-                150,
-            )
-        } catch (_: Exception) {
-        }
-    }
-
-    override fun onCleared() {
-        try {
-            toneGenerator?.release()
-        } catch (_: Exception) {
-        }
-        toneGenerator = null
-        super.onCleared()
     }
 
     fun nextRound() {
@@ -127,17 +113,33 @@ class OrderNumbersViewModel(application: Application) : AndroidViewModel(applica
     }
 
     fun restart() {
-        _uiState.value = OrderNumbersUiState(rounds = buildRounds())
+        val state = _uiState.value
+        _uiState.value = OrderNumbersUiState(
+            started = true,
+            level = state.level,
+            rounds = buildRounds(state.level),
+        )
+    }
+
+    override fun onCleared() {
+        sound.release()
+        super.onCleared()
     }
 
     private companion object {
-        fun buildRounds(): List<OrderRound> =
-            List(ORDER_ROUNDS) {
+        fun buildRounds(level: GameLevel): List<OrderRound> {
+            val range = when (level) {
+                GameLevel.FACILE -> 1..10
+                GameLevel.MOYEN -> 1..50
+                GameLevel.DIFFICILE -> 1..999
+            }
+            return List(ORDER_ROUNDS) {
                 val numbers = mutableSetOf<Int>()
                 while (numbers.size < 4) {
-                    numbers.add(Random.nextInt(1, 100))
+                    numbers.add(range.random())
                 }
                 OrderRound(numbers = numbers.shuffled())
             }
+        }
     }
 }

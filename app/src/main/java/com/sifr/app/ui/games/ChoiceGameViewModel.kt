@@ -1,8 +1,6 @@
 package com.sifr.app.ui.games
 
 import android.app.Application
-import android.media.AudioManager
-import android.media.ToneGenerator
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sifr.app.data.ActivityProgress
@@ -31,6 +29,8 @@ data class ChoiceQuestion(
 )
 
 data class ChoiceGameUiState(
+    val started: Boolean = false,
+    val level: GameLevel = GameLevel.FACILE,
     val questions: List<ChoiceQuestion> = emptyList(),
     val currentIndex: Int = 0,
     val selectedValue: Int? = null,
@@ -51,9 +51,9 @@ class ChoiceGameViewModel(
 ) : AndroidViewModel(application) {
     private val store = SifrProgress.get(application)
     private val settingsStore = SifrSettings.get(application)
+    private val sound = GameSound()
     private var soundEnabled = true
     private var activeProfile = "Lina"
-    private var toneGenerator: ToneGenerator? = null
 
     init {
         viewModelScope.launch {
@@ -64,7 +64,7 @@ class ChoiceGameViewModel(
         }
     }
 
-    private val _uiState = MutableStateFlow(ChoiceGameUiState(questions = buildQuestions()))
+    private val _uiState = MutableStateFlow(ChoiceGameUiState())
     val uiState: StateFlow<ChoiceGameUiState> = _uiState.asStateFlow()
 
     val progress: StateFlow<ActivityProgress> = settingsStore.settings
@@ -77,37 +77,23 @@ class ChoiceGameViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActivityProgress())
 
+    fun start(level: GameLevel) {
+        _uiState.value = ChoiceGameUiState(
+            started = true,
+            level = level,
+            questions = buildQuestions(level),
+        )
+    }
+
     fun selectAnswer(value: Int) {
         val state = _uiState.value
-        if (state.isAnswered || state.finished) return
+        if (!state.started || state.isAnswered || state.finished) return
         val correct = value == state.currentQuestion.answer
         _uiState.value = state.copy(
             selectedValue = value,
             score = if (correct) state.score + 1 else state.score,
         )
-        playFeedback(correct)
-    }
-
-    private fun playFeedback(correct: Boolean) {
-        if (!soundEnabled) return
-        try {
-            val generator = toneGenerator ?: ToneGenerator(AudioManager.STREAM_MUSIC, 70)
-                .also { toneGenerator = it }
-            generator.startTone(
-                if (correct) ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_NACK,
-                150,
-            )
-        } catch (_: Exception) {
-        }
-    }
-
-    override fun onCleared() {
-        try {
-            toneGenerator?.release()
-        } catch (_: Exception) {
-        }
-        toneGenerator = null
-        super.onCleared()
+        sound.play(correct, soundEnabled)
     }
 
     fun nextQuestion() {
@@ -132,47 +118,85 @@ class ChoiceGameViewModel(
     }
 
     fun restart() {
-        _uiState.value = ChoiceGameUiState(questions = buildQuestions())
+        val state = _uiState.value
+        _uiState.value = ChoiceGameUiState(
+            started = true,
+            level = state.level,
+            questions = buildQuestions(state.level),
+        )
     }
 
-    private fun buildQuestions(): List<ChoiceQuestion> =
+    override fun onCleared() {
+        sound.release()
+        super.onCleared()
+    }
+
+    private fun buildQuestions(level: GameLevel): List<ChoiceQuestion> =
         List(CHOICE_ROUNDS) {
-            if (mode == ChoiceGameMode.CALC) buildCalcQuestion() else buildMissingQuestion()
+            if (mode == ChoiceGameMode.CALC) buildCalcQuestion(level) else buildMissingQuestion(level)
         }
 
-    private fun buildCalcQuestion(): ChoiceQuestion {
-        val kind = Random.nextInt(3)
+    private fun buildCalcQuestion(level: GameLevel): ChoiceQuestion {
+        val max = when (level) {
+            GameLevel.FACILE -> 10
+            GameLevel.MOYEN -> 20
+            GameLevel.DIFFICILE -> 100
+        }
+        val multiplierMax = when (level) {
+            GameLevel.FACILE -> 0
+            GameLevel.MOYEN -> 5
+            GameLevel.DIFFICILE -> 10
+        }
+        val kind = if (multiplierMax > 0) Random.nextInt(3) else Random.nextInt(2)
         val (prompt, answer) = when (kind) {
             0 -> {
-                val a = Random.nextInt(1, 15)
-                val b = Random.nextInt(1, 16 - a)
+                val a = Random.nextInt(1, max)
+                val b = Random.nextInt(1, max - a + 1)
                 "$a + $b = ?" to a + b
             }
             1 -> {
-                val a = Random.nextInt(3, 21)
+                val a = Random.nextInt(3, max + 1)
                 val b = Random.nextInt(1, a)
                 "$a − $b = ?" to a - b
             }
             else -> {
-                val a = Random.nextInt(2, 10)
-                val b = Random.nextInt(2, 10)
+                val a = Random.nextInt(2, multiplierMax + 1)
+                val b = Random.nextInt(2, 11)
                 "$a × $b = ?" to a * b
             }
         }
-        val options = buildOptions(answer, 0..99)
-        return ChoiceQuestion(prompt = prompt, answer = answer, options = options)
+        val range = when (level) {
+            GameLevel.FACILE -> 0..20
+            GameLevel.MOYEN -> 0..40
+            GameLevel.DIFFICILE -> 0..120
+        }
+        return ChoiceQuestion(prompt = prompt, answer = answer, options = buildOptions(answer, range))
     }
 
-    private fun buildMissingQuestion(): ChoiceQuestion {
-        val start = Random.nextInt(1, 11)
-        val step = Random.nextInt(1, 6)
+    private fun buildMissingQuestion(level: GameLevel): ChoiceQuestion {
+        val maxStart = when (level) {
+            GameLevel.FACILE -> 5
+            GameLevel.MOYEN -> 10
+            GameLevel.DIFFICILE -> 40
+        }
+        val maxStep = when (level) {
+            GameLevel.FACILE -> 2
+            GameLevel.MOYEN -> 5
+            GameLevel.DIFFICILE -> 12
+        }
+        val start = Random.nextInt(1, maxStart + 1)
+        val step = Random.nextInt(1, maxStep + 1)
         val values = MutableList(4) { index -> start + index * step }
         val missingIndex = Random.nextInt(1, 4)
         val answer = values[missingIndex]
         values[missingIndex] = -1
         val prompt = values.joinToString(", ") { if (it < 0) "?" else it.toString() }
-        val options = buildOptions(answer, 0..60)
-        return ChoiceQuestion(prompt = prompt, answer = answer, options = options)
+        val range = when (level) {
+            GameLevel.FACILE -> 0..20
+            GameLevel.MOYEN -> 0..60
+            GameLevel.DIFFICILE -> 0..200
+        }
+        return ChoiceQuestion(prompt = prompt, answer = answer, options = buildOptions(answer, range))
     }
 
     private fun buildOptions(answer: Int, range: IntRange): List<Int> {

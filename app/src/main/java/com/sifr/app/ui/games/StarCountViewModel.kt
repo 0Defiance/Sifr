@@ -1,8 +1,6 @@
 package com.sifr.app.ui.games
 
 import android.app.Application
-import android.media.AudioManager
-import android.media.ToneGenerator
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sifr.app.data.ActivityProgress
@@ -28,6 +26,8 @@ data class StarCountQuestion(
 )
 
 data class StarCountUiState(
+    val started: Boolean = false,
+    val level: GameLevel = GameLevel.FACILE,
     val questions: List<StarCountQuestion> = emptyList(),
     val currentIndex: Int = 0,
     val selectedValue: Int? = null,
@@ -45,9 +45,9 @@ data class StarCountUiState(
 class StarCountViewModel(application: Application) : AndroidViewModel(application) {
     private val store = SifrProgress.get(application)
     private val settingsStore = SifrSettings.get(application)
+    private val sound = GameSound()
     private var soundEnabled = true
     private var activeProfile = "Lina"
-    private var toneGenerator: ToneGenerator? = null
 
     init {
         viewModelScope.launch {
@@ -58,7 +58,7 @@ class StarCountViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    private val _uiState = MutableStateFlow(StarCountUiState(questions = buildQuestions()))
+    private val _uiState = MutableStateFlow(StarCountUiState())
     val uiState: StateFlow<StarCountUiState> = _uiState.asStateFlow()
 
     val progress: StateFlow<ActivityProgress> = settingsStore.settings
@@ -67,37 +67,23 @@ class StarCountViewModel(application: Application) : AndroidViewModel(applicatio
         .flatMapLatest { profile -> store.progress(profile).map { it.starCount } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActivityProgress())
 
+    fun start(level: GameLevel) {
+        _uiState.value = StarCountUiState(
+            started = true,
+            level = level,
+            questions = buildQuestions(level),
+        )
+    }
+
     fun selectAnswer(value: Int) {
         val state = _uiState.value
-        if (state.isAnswered || state.finished) return
+        if (!state.started || state.isAnswered || state.finished) return
         val correct = value == state.currentQuestion.count
         _uiState.value = state.copy(
             selectedValue = value,
             score = if (correct) state.score + 1 else state.score,
         )
-        playFeedback(correct)
-    }
-
-    private fun playFeedback(correct: Boolean) {
-        if (!soundEnabled) return
-        try {
-            val generator = toneGenerator ?: ToneGenerator(AudioManager.STREAM_MUSIC, 70)
-                .also { toneGenerator = it }
-            generator.startTone(
-                if (correct) ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_NACK,
-                150,
-            )
-        } catch (_: Exception) {
-        }
-    }
-
-    override fun onCleared() {
-        try {
-            toneGenerator?.release()
-        } catch (_: Exception) {
-        }
-        toneGenerator = null
-        super.onCleared()
+        sound.play(correct, soundEnabled)
     }
 
     fun nextQuestion() {
@@ -116,24 +102,42 @@ class StarCountViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun restart() {
-        _uiState.value = StarCountUiState(questions = buildQuestions())
+        val state = _uiState.value
+        _uiState.value = StarCountUiState(
+            started = true,
+            level = state.level,
+            questions = buildQuestions(state.level),
+        )
+    }
+
+    override fun onCleared() {
+        sound.release()
+        super.onCleared()
     }
 
     private companion object {
-        const val MIN_STARS = 1
-        const val MAX_STARS = 9
-
-        fun buildQuestions(): List<StarCountQuestion> =
+        fun buildQuestions(level: GameLevel): List<StarCountQuestion> =
             List(STAR_COUNT_ROUNDS) {
-                val count = Random.nextInt(MIN_STARS, MAX_STARS + 1)
-                val distractors = (0..MAX_STARS)
-                    .filter { it != count }
-                    .shuffled()
-                    .take(3)
-                StarCountQuestion(
-                    count = count,
-                    options = (distractors + count).shuffled(),
-                )
+                when (level) {
+                    GameLevel.FACILE -> {
+                        val count = Random.nextInt(1, 6)
+                        question(count, (0..5).filter { it != count })
+                    }
+                    GameLevel.MOYEN -> {
+                        val count = Random.nextInt(1, 10)
+                        question(count, (0..9).filter { it != count })
+                    }
+                    GameLevel.DIFFICILE -> {
+                        val count = Random.nextInt(10, 21)
+                        question(count, ((count - 3)..(count + 3)).filter { it >= 0 && it != count })
+                    }
+                }
             }
+
+        fun question(count: Int, distractors: List<Int>): StarCountQuestion =
+            StarCountQuestion(
+                count = count,
+                options = (distractors.shuffled().take(3) + count).shuffled(),
+            )
     }
 }
