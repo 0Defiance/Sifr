@@ -25,6 +25,7 @@ app/src/main/java/com/sifr/app/
 └── ui/
     ├── home/            # état, ViewModel et écran d'accueil
     ├── lessons/         # écran Leçons (chiffres 0 à 9)
+    ├── recitation/      # mode récitation (écoute, enregistrement, score)
     ├── revision/        # quiz de révision (ViewModel et écran)
     ├── sections/        # écrans en attente
     └── theme/           # couleurs, typographie, thème Material 3
@@ -43,4 +44,5 @@ L'APK est généré dans `app/build/outputs/apk/debug/app-debug.apk`.
 - Version `0.1.0` : structure Kotlin + Jetpack Compose, thème clair/sombre, navigation et écran d'accueil.
 - Écran Leçons : module 1 sur les chiffres de 0 à 9, avec formes orientale et occidentale, nom arabe et translittération.
 - Écran Révision : quiz de 10 questions sur les chiffres (forme orientale ou occidentale), 4 réponses possibles, retour immédiat et score final.
-- Écrans en attente : Profils, Récitation, Jeux, Progression, Réglages.
+- Écran Récitation : sessions de 5 chiffres, écoute par la voix du téléphone (TTS arabe, avec message si la voix manque), enregistrement micro et réécoute, note de fin de session.
+- Écrans en attente : Profils, Jeux, Progression, Réglages.

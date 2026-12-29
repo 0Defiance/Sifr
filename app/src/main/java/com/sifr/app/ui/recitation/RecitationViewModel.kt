@@ -1,0 +1,47 @@
+package com.sifr.app.ui.recitation
+
+import androidx.lifecycle.ViewModel
+import com.sifr.app.ui.lessons.DigitLesson
+import com.sifr.app.ui.lessons.digitLessons
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+data class RecitationUiState(
+    val digits: List<DigitLesson> = emptyList(),
+    val currentIndex: Int = 0,
+    val repeatedCount: Int = 0,
+    val finished: Boolean = false,
+) {
+    val currentDigit: DigitLesson
+        get() = digits[currentIndex]
+}
+
+class RecitationViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(RecitationUiState(digits = buildSession()))
+    val uiState: StateFlow<RecitationUiState> = _uiState.asStateFlow()
+
+    fun onRepeated() {
+        val state = _uiState.value
+        if (state.finished) return
+        val nextCount = state.repeatedCount + 1
+        if (state.currentIndex == state.digits.lastIndex) {
+            _uiState.value = state.copy(repeatedCount = nextCount, finished = true)
+        } else {
+            _uiState.value = state.copy(
+                currentIndex = state.currentIndex + 1,
+                repeatedCount = nextCount,
+            )
+        }
+    }
+
+    fun restart() {
+        _uiState.value = RecitationUiState(digits = buildSession())
+    }
+
+    private companion object {
+        const val SESSION_SIZE = 5
+
+        fun buildSession(): List<DigitLesson> = digitLessons.shuffled().take(SESSION_SIZE)
+    }
+}

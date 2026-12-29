@@ -44,7 +44,22 @@
     <string name="revision_score_retry">Continue à t\'entraîner.</string>
     <string name="revision_restart">Recommencer</string>
 
-    <string name="placeholder_recitation">Le mode récitation arrive bientôt.</string>
+    <string name="recitation_counter_format">Chiffre %1$d / %2$d</string>
+    <string name="recitation_listen">Écouter</string>
+    <string name="recitation_repeated">J\'ai répété</string>
+    <string name="recitation_record">S\'enregistrer</string>
+    <string name="recitation_stop">Arrêter</string>
+    <string name="recitation_replay">Réécouter</string>
+    <string name="recitation_clear">Effacer</string>
+    <string name="recitation_recording">Enregistrement en cours…</string>
+    <string name="recitation_voice_unavailable">La voix arabe n\'est pas disponible sur ce téléphone. Installe une voix arabe dans les réglages vocaux.</string>
+    <string name="recitation_open_settings">Ouvrir les réglages du téléphone</string>
+    <string name="recitation_record_permission_denied">Le micro n\'est pas autorisé. Tu peux quand même écouter et répéter à voix haute.</string>
+    <string name="recitation_score_title">Récitation terminée !</string>
+    <string name="recitation_score_format">Note : %1$d / %2$d</string>
+    <string name="recitation_score_message">Tu as récité tous les chiffres.</string>
+    <string name="recitation_restart">Recommencer</string>
+
     <string name="placeholder_games">Les jeux pour s\'entraîner arrivent bientôt.</string>
     <string name="placeholder_progress">Ta progression détaillée arrive bientôt.</string>
     <string name="placeholder_settings">Les réglages arrivent bientôt.</string>
