@@ -4,6 +4,7 @@ import android.media.AudioManager
 import android.media.ToneGenerator
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,10 +37,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sifr.app.R
+import com.sifr.app.data.ArabicNumbers
+import com.sifr.app.data.DigitModel
 import com.sifr.app.ui.theme.OnSuccessContainer
 import com.sifr.app.ui.theme.SuccessContainer
+import kotlin.math.abs
 
 enum class GameLevel { FACILE, MOYEN, DIFFICILE }
+
+/** Écrit un nombre dans le modèle de chiffres choisi (avec le signe moins si besoin). */
+fun formatDigits(value: Int, digitModel: DigitModel): String {
+    if (digitModel == DigitModel.WESTERN) return if (value < 0) "−${-value}" else value.toString()
+    val eastern = ArabicNumbers.toEasternDigits(abs(value))
+    return if (value < 0) "−$eastern" else eastern
+}
 
 fun GameLevel.labelRes(): Int = when (this) {
     GameLevel.FACILE -> R.string.level_easy
@@ -193,6 +204,41 @@ fun GameProgressHeader(index: Int, total: Int, score: Int, bestScore: Int) {
         textAlign = TextAlign.End,
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+@Composable
+fun GamePromptCard(content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content,
+        )
+    }
+}
+
+@Composable
+fun NextQuestionButton(isLast: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text = stringResource(
+                if (isLast) R.string.game_see_score else R.string.game_next,
+            ),
+        )
+    }
 }
 
 @Composable

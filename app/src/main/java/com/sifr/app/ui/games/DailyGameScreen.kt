@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
@@ -38,7 +37,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sifr.app.R
-import com.sifr.app.data.ArabicNumbers
 import com.sifr.app.data.DigitModel
 import com.sifr.app.ui.audio.rememberSifrSpeaker
 import com.sifr.app.ui.settings.SettingsViewModel
@@ -47,21 +45,14 @@ import com.sifr.app.ui.theme.SuccessContainer
 import kotlin.math.cos
 import kotlin.math.sin
 
-private fun formatDigits(value: Int, digitModel: DigitModel): String =
-    if (digitModel == DigitModel.EASTERN) {
-        val western = value.toString()
-        val negative = western.startsWith("-")
-        val digits = if (negative) western.drop(1) else western
-        val eastern = ArabicNumbers.toEasternDigits(digits.toIntOrNull() ?: 0)
-        if (negative) "−$eastern" else eastern
-    } else {
-        if (value < 0) "−${-value}" else value.toString()
-    }
+private val COIN_FILL = Color(0xFFF2C14E)
+private val COIN_EDGE = Color(0xFFB8860B)
+private val COIN_TEXT = Color(0xFF3E2C00)
 
 private fun optionLabel(option: DailyOption, digitModel: DigitModel): String = when {
-    option.number != null && option.unit == "°" -> formatDigits(option.number, digitModel) + "°"
-    option.number != null -> formatDigits(option.number, digitModel) + " " + option.unit
-    else -> option.text
+    option.number == null -> option.text
+    option.unit == "°" -> formatDigits(option.number, digitModel) + "°"
+    else -> formatDigits(option.number, digitModel) + " " + option.unit
 }
 
 private fun promptRes(kind: DailyKind): Int = when (kind) {
@@ -84,12 +75,10 @@ fun DailyGameScreen(
     val speaker = rememberSifrSpeaker(settings.voiceEnabled, settings.speechRate)
 
     LaunchedEffect(uiState.currentIndex, uiState.isAnswered, uiState.finished) {
-        if (!uiState.started || uiState.finished) return@LaunchedEffect
-        if (uiState.isAnswered) {
-            val question = uiState.currentQuestion
-            val option = question.options.getOrNull(question.answerIndex)
-            if (option != null) speaker.playOrSpeak(null, option.spoken)
-        }
+        if (!uiState.started || uiState.finished || !uiState.isAnswered) return@LaunchedEffect
+        val question = uiState.currentQuestion
+        val option = question.options.getOrNull(question.answerIndex)
+        if (option != null) speaker.playOrSpeak(null, option.spoken)
     }
 
     if (!uiState.started) {
@@ -130,52 +119,37 @@ fun DailyGameScreen(
                     score = uiState.score,
                     bestScore = progress.bestScore,
                 )
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Text(
-                            text = stringResource(promptRes(question.kind)),
-                            style = MaterialTheme.typography.titleLarge,
-                            textAlign = TextAlign.Center,
+                GamePromptCard {
+                    Text(
+                        text = stringResource(promptRes(question.kind)),
+                        style = MaterialTheme.typography.titleLarge,
+                        textAlign = TextAlign.Center,
+                    )
+                    when (question.kind) {
+                        DailyKind.CLOCK -> AnalogClock(hour = question.hour, minute = question.minute)
+                        DailyKind.DATE -> Text(
+                            text = formatDigits(question.day, settings.digitModel) +
+                                " / " + formatDigits(question.month, settings.digitModel),
+                            style = MaterialTheme.typography.displaySmall,
+                            fontWeight = FontWeight.Bold,
                         )
-                        when (question.kind) {
-                            DailyKind.CLOCK -> AnalogClock(hour = question.hour, minute = question.minute)
-                            DailyKind.DATE -> Text(
-                                text = formatDigits(question.day, settings.digitModel) +
-                                    " / " + formatDigits(question.month, settings.digitModel),
-                                style = MaterialTheme.typography.displaySmall,
+                        DailyKind.MONEY -> CoinRow(coins = question.coins, digitModel = settings.digitModel)
+                        DailyKind.TEMPERATURE -> Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(
+                                text = question.arabic,
+                                style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center,
                             )
-                            DailyKind.MONEY -> CoinRow(coins = question.coins, digitModel = settings.digitModel)
-                            DailyKind.TEMPERATURE -> Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
+                            if (settings.showTransliteration) {
                                 Text(
-                                    text = question.arabic,
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    fontWeight = FontWeight.Bold,
+                                    text = question.transliteration,
+                                    style = MaterialTheme.typography.bodyLarge,
                                     textAlign = TextAlign.Center,
                                 )
-                                if (settings.showTransliteration) {
-                                    Text(
-                                        text = question.transliteration,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        textAlign = TextAlign.Center,
-                                    )
-                                }
                             }
                         }
                     }
@@ -184,10 +158,9 @@ fun DailyGameScreen(
                     question.options.chunked(2).forEachIndexed { rowIndex, rowOptions ->
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             rowOptions.forEachIndexed { columnIndex, option ->
-                                val index = rowIndex * 2 + columnIndex
                                 DailyOptionCard(
                                     option = option,
-                                    index = index,
+                                    index = rowIndex * 2 + columnIndex,
                                     question = question,
                                     state = uiState,
                                     digitModel = settings.digitModel,
@@ -202,32 +175,21 @@ fun DailyGameScreen(
                     }
                 }
                 if (uiState.isAnswered) {
-                    val correct = uiState.isCorrect
                     val answerLabel = optionLabel(
                         question.options[question.answerIndex],
                         settings.digitModel,
                     )
                     AnswerFeedbackCard(
-                        correct = correct,
+                        correct = uiState.isCorrect,
                         text = stringResource(
-                            if (correct) R.string.game_daily_correct else R.string.game_daily_wrong,
+                            if (uiState.isCorrect) R.string.game_daily_correct else R.string.game_daily_wrong,
                             answerLabel,
                         ),
                     )
-                    Button(
+                    NextQuestionButton(
+                        isLast = uiState.currentIndex == uiState.questions.lastIndex,
                         onClick = viewModel::nextQuestion,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            text = stringResource(
-                                if (uiState.currentIndex == uiState.questions.lastIndex) {
-                                    R.string.game_see_score
-                                } else {
-                                    R.string.game_next
-                                },
-                            ),
-                        )
-                    }
+                    )
                 }
             }
         }
@@ -242,6 +204,10 @@ private fun AnalogClock(hour: Int, minute: Int) {
     Canvas(modifier = Modifier.size(200.dp)) {
         val radius = size.minDimension / 2f
         val center = Offset(size.width / 2f, size.height / 2f)
+        fun point(degrees: Double, distance: Float) = Offset(
+            center.x + cos(Math.toRadians(degrees - 90)).toFloat() * distance,
+            center.y + sin(Math.toRadians(degrees - 90)).toFloat() * distance,
+        )
         drawCircle(color = faceColor, radius = radius, center = center)
         drawCircle(
             color = inkColor,
@@ -250,19 +216,10 @@ private fun AnalogClock(hour: Int, minute: Int) {
             style = Stroke(width = radius * 0.05f),
         )
         for (tick in 0 until 12) {
-            val angle = Math.toRadians((tick * 30 - 90).toDouble())
-            val inner = radius * 0.86f
-            val outer = radius * 0.95f
             drawLine(
                 color = inkColor,
-                start = Offset(
-                    center.x + cos(angle).toFloat() * inner,
-                    center.y + sin(angle).toFloat() * inner,
-                ),
-                end = Offset(
-                    center.x + cos(angle).toFloat() * outer,
-                    center.y + sin(angle).toFloat() * outer,
-                ),
+                start = point(tick * 30.0, radius * 0.86f),
+                end = point(tick * 30.0, radius * 0.95f),
                 strokeWidth = radius * 0.04f,
                 cap = StrokeCap.Round,
             )
@@ -275,32 +232,21 @@ private fun AnalogClock(hour: Int, minute: Int) {
                 typeface = android.graphics.Typeface.DEFAULT_BOLD
             }
             for (number in 1..12) {
-                val angle = Math.toRadians((number * 30 - 90).toDouble())
-                val labelRadius = radius * 0.68f
-                val x = center.x + cos(angle).toFloat() * labelRadius
-                val y = center.y + sin(angle).toFloat() * labelRadius
-                drawText(number.toString(), x, y - (paint.descent() + paint.ascent()) / 2f, paint)
+                val position = point(number * 30.0, radius * 0.68f)
+                drawText(number.toString(), position.x, position.y - (paint.descent() + paint.ascent()) / 2f, paint)
             }
         }
-        val hourAngle = Math.toRadians(((hour % 12) * 30 + minute * 0.5 - 90).toDouble())
         drawLine(
             color = handColor,
             start = center,
-            end = Offset(
-                center.x + cos(hourAngle).toFloat() * radius * 0.48f,
-                center.y + sin(hourAngle).toFloat() * radius * 0.48f,
-            ),
+            end = point((hour % 12) * 30 + minute * 0.5, radius * 0.48f),
             strokeWidth = radius * 0.09f,
             cap = StrokeCap.Round,
         )
-        val minuteAngle = Math.toRadians((minute * 6 - 90).toDouble())
         drawLine(
             color = handColor,
             start = center,
-            end = Offset(
-                center.x + cos(minuteAngle).toFloat() * radius * 0.72f,
-                center.y + sin(minuteAngle).toFloat() * radius * 0.72f,
-            ),
+            end = point(minute * 6.0, radius * 0.72f),
             strokeWidth = radius * 0.055f,
             cap = StrokeCap.Round,
         )
@@ -313,17 +259,13 @@ private fun CoinRow(coins: List<Int>, digitModel: DigitModel) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         coins.forEach { coin ->
             Box(
-                modifier = Modifier
-                    .size(54.dp),
+                modifier = Modifier.size(54.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawCircle(color = COIN_FILL, radius = size.minDimension / 2f)
                     drawCircle(
-                        color = androidx.compose.ui.graphics.Color(0xFFF2C14E),
-                        radius = size.minDimension / 2f,
-                    )
-                    drawCircle(
-                        color = androidx.compose.ui.graphics.Color(0xFFB8860B),
+                        color = COIN_EDGE,
                         radius = size.minDimension / 2f,
                         style = Stroke(width = size.minDimension * 0.07f),
                     )
@@ -332,7 +274,7 @@ private fun CoinRow(coins: List<Int>, digitModel: DigitModel) {
                     text = formatDigits(coin, digitModel),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = androidx.compose.ui.graphics.Color(0xFF3E2C00),
+                    color = COIN_TEXT,
                 )
             }
         }

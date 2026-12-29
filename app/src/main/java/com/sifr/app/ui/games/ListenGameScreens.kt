@@ -46,11 +46,20 @@ import com.sifr.app.R
 import com.sifr.app.data.ArabicNumbers
 import com.sifr.app.data.DigitModel
 import com.sifr.app.data.SifrAudio
+import com.sifr.app.ui.audio.SifrSpeaker
 import com.sifr.app.ui.audio.SpeakerState
 import com.sifr.app.ui.audio.rememberSifrSpeaker
 import com.sifr.app.ui.settings.SettingsViewModel
 import com.sifr.app.ui.theme.OnSuccessContainer
 import com.sifr.app.ui.theme.SuccessContainer
+
+private val WRITE_KEYS = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "back", "0")
+
+private fun formatBoth(value: Int, digitModel: DigitModel): String {
+    val western = value.toString()
+    val eastern = ArabicNumbers.toEasternDigits(value)
+    return if (digitModel == DigitModel.EASTERN) "$eastern ($western)" else "$western ($eastern)"
+}
 
 @Composable
 private fun rememberListenViewModel(mode: ListenMode): ListenGameViewModel {
@@ -65,17 +74,56 @@ private fun rememberListenViewModel(mode: ListenMode): ListenGameViewModel {
     )
 }
 
-private fun formatDigits(value: Int, digitModel: DigitModel): String =
-    if (digitModel == DigitModel.EASTERN) {
-        ArabicNumbers.toEasternDigits(value)
-    } else {
-        value.toString()
+/** Lit le nombre de la question dès qu'elle apparaît, quand la voix est prête. */
+@Composable
+private fun ListenAutoPlay(uiState: ListenUiState, speaker: SifrSpeaker) {
+    var lastAutoPlayed by remember(uiState.questions) { mutableStateOf(-1) }
+    LaunchedEffect(uiState.started, uiState.currentIndex, uiState.finished, speaker.state) {
+        if (!uiState.started || uiState.finished || uiState.isAnswered) return@LaunchedEffect
+        val question = uiState.currentQuestion
+        val clip = SifrAudio.digit(question.value)
+        if (clip == null && speaker.state != SpeakerState.Ready) return@LaunchedEffect
+        if (lastAutoPlayed == uiState.currentIndex) return@LaunchedEffect
+        lastAutoPlayed = uiState.currentIndex
+        speaker.playOrSpeak(clip, question.arabic)
     }
+}
 
-private fun formatBoth(value: Int, digitModel: DigitModel): String {
-    val western = value.toString()
-    val eastern = ArabicNumbers.toEasternDigits(value)
-    return if (digitModel == DigitModel.EASTERN) "$eastern ($western)" else "$western ($eastern)"
+@Composable
+private fun ListenPromptCard(promptRes: Int, onRepeat: () -> Unit) {
+    GamePromptCard {
+        Text(
+            text = stringResource(promptRes),
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+        )
+        OutlinedButton(onClick = onRepeat) {
+            Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(text = stringResource(R.string.game_listen_repeat))
+        }
+    }
+}
+
+@Composable
+private fun ListenFeedback(
+    uiState: ListenUiState,
+    question: ListenQuestion,
+    digitModel: DigitModel,
+    onNext: () -> Unit,
+) {
+    val correct = uiState.answerCorrect == true
+    AnswerFeedbackCard(
+        correct = correct,
+        text = stringResource(
+            if (correct) R.string.game_listen_correct else R.string.game_listen_wrong,
+            formatBoth(question.value, digitModel),
+        ),
+    )
+    NextQuestionButton(
+        isLast = uiState.currentIndex == uiState.questions.lastIndex,
+        onClick = onNext,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,17 +137,8 @@ fun ListenChooseScreen(
     val progress by viewModel.progress.collectAsState()
     val settings by settingsViewModel.settings.collectAsState()
     val speaker = rememberSifrSpeaker(settings.voiceEnabled, settings.speechRate)
-    var lastAutoPlayed by remember(uiState.questions) { mutableStateOf(-1) }
 
-    LaunchedEffect(uiState.started, uiState.currentIndex, uiState.finished, speaker.state) {
-        if (!uiState.started || uiState.finished || uiState.isAnswered) return@LaunchedEffect
-        val question = uiState.currentQuestion
-        val clip = SifrAudio.digit(question.value)
-        if (clip == null && speaker.state != SpeakerState.Ready) return@LaunchedEffect
-        if (lastAutoPlayed == uiState.currentIndex) return@LaunchedEffect
-        lastAutoPlayed = uiState.currentIndex
-        speaker.playOrSpeak(clip, question.arabic)
-    }
+    ListenAutoPlay(uiState = uiState, speaker = speaker)
 
     if (!uiState.started) {
         LevelPickerScreen(
@@ -139,40 +178,10 @@ fun ListenChooseScreen(
                     score = uiState.score,
                     bestScore = progress.bestScore,
                 )
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.game_listen_choose_prompt),
-                            style = MaterialTheme.typography.bodyLarge,
-                            textAlign = TextAlign.Center,
-                        )
-                        OutlinedButton(
-                            onClick = {
-                                speaker.playOrSpeak(
-                                    SifrAudio.digit(question.value),
-                                    question.arabic,
-                                )
-                            },
-                        ) {
-                            Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(text = stringResource(R.string.game_listen_repeat))
-                        }
-                    }
-                }
+                ListenPromptCard(
+                    promptRes = R.string.game_listen_choose_prompt,
+                    onRepeat = { speaker.playOrSpeak(SifrAudio.digit(question.value), question.arabic) },
+                )
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     question.options.chunked(2).forEach { rowOptions ->
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -190,28 +199,12 @@ fun ListenChooseScreen(
                     }
                 }
                 if (uiState.isAnswered) {
-                    val correct = uiState.answerCorrect == true
-                    AnswerFeedbackCard(
-                        correct = correct,
-                        text = stringResource(
-                            if (correct) R.string.game_listen_correct else R.string.game_listen_wrong,
-                            formatBoth(question.value, settings.digitModel),
-                        ),
+                    ListenFeedback(
+                        uiState = uiState,
+                        question = question,
+                        digitModel = settings.digitModel,
+                        onNext = viewModel::nextQuestion,
                     )
-                    Button(
-                        onClick = viewModel::nextQuestion,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            text = stringResource(
-                                if (uiState.currentIndex == uiState.questions.lastIndex) {
-                                    R.string.game_see_score
-                                } else {
-                                    R.string.game_next
-                                },
-                            ),
-                        )
-                    }
                 }
             }
         }
@@ -242,6 +235,7 @@ private fun ListenOptionCard(
         isSelected -> MaterialTheme.colorScheme.onErrorContainer
         else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
     }
+    val otherModel = if (digitModel == DigitModel.EASTERN) DigitModel.WESTERN else DigitModel.EASTERN
 
     Card(
         onClick = { onSelect(option) },
@@ -268,7 +262,7 @@ private fun ListenOptionCard(
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = formatDigits(option, if (digitModel == DigitModel.EASTERN) DigitModel.WESTERN else DigitModel.EASTERN),
+                text = formatDigits(option, otherModel),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )
@@ -287,17 +281,8 @@ fun ListenWriteScreen(
     val progress by viewModel.progress.collectAsState()
     val settings by settingsViewModel.settings.collectAsState()
     val speaker = rememberSifrSpeaker(settings.voiceEnabled, settings.speechRate)
-    var lastAutoPlayed by remember(uiState.questions) { mutableStateOf(-1) }
 
-    LaunchedEffect(uiState.started, uiState.currentIndex, uiState.finished, speaker.state) {
-        if (!uiState.started || uiState.finished || uiState.isAnswered) return@LaunchedEffect
-        val question = uiState.currentQuestion
-        val clip = SifrAudio.digit(question.value)
-        if (clip == null && speaker.state != SpeakerState.Ready) return@LaunchedEffect
-        if (lastAutoPlayed == uiState.currentIndex) return@LaunchedEffect
-        lastAutoPlayed = uiState.currentIndex
-        speaker.playOrSpeak(clip, question.arabic)
-    }
+    ListenAutoPlay(uiState = uiState, speaker = speaker)
 
     if (!uiState.started) {
         LevelPickerScreen(
@@ -337,56 +322,25 @@ fun ListenWriteScreen(
                     score = uiState.score,
                     bestScore = progress.bestScore,
                 )
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.game_listen_write_prompt),
-                            style = MaterialTheme.typography.bodyLarge,
-                            textAlign = TextAlign.Center,
-                        )
-                        OutlinedButton(
-                            onClick = {
-                                speaker.playOrSpeak(
-                                    SifrAudio.digit(question.value),
-                                    question.arabic,
-                                )
-                            },
-                        ) {
-                            Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(text = stringResource(R.string.game_listen_repeat))
-                        }
-                    }
-                }
+                ListenPromptCard(
+                    promptRes = R.string.game_listen_write_prompt,
+                    onRepeat = { speaker.playOrSpeak(SifrAudio.digit(question.value), question.arabic) },
+                )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     for (index in 0 until uiState.expectedDigits) {
+                        if (index > 0) Spacer(modifier = Modifier.width(10.dp))
                         AnswerSlot(
                             digit = uiState.input.getOrNull(index)?.toString(),
                             digitModel = settings.digitModel,
                         )
-                        if (index < uiState.expectedDigits - 1) Spacer(modifier = Modifier.width(10.dp))
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "back", "0")
-                    keys.chunked(3).forEach { rowKeys ->
+                    WRITE_KEYS.chunked(3).forEach { rowKeys ->
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             rowKeys.forEach { key ->
                                 if (key == "back") {
@@ -397,13 +351,9 @@ fun ListenWriteScreen(
                                             .weight(1f)
                                             .height(56.dp),
                                     ) {
-                                        Text(
-                                            text = "⌫",
-                                            style = MaterialTheme.typography.titleLarge,
-                                        )
+                                        Text(text = "⌫", style = MaterialTheme.typography.titleLarge)
                                     }
                                 } else {
-                                    val digitValue = key.toInt()
                                     Button(
                                         onClick = { viewModel.appendDigit(key) },
                                         enabled = !uiState.isAnswered,
@@ -412,7 +362,7 @@ fun ListenWriteScreen(
                                             .height(56.dp),
                                     ) {
                                         Text(
-                                            text = formatDigits(digitValue, settings.digitModel),
+                                            text = formatDigits(key.toInt(), settings.digitModel),
                                             style = MaterialTheme.typography.titleLarge,
                                         )
                                     }
@@ -425,28 +375,12 @@ fun ListenWriteScreen(
                     }
                 }
                 if (uiState.isAnswered) {
-                    val correct = uiState.answerCorrect == true
-                    AnswerFeedbackCard(
-                        correct = correct,
-                        text = stringResource(
-                            if (correct) R.string.game_listen_correct else R.string.game_listen_wrong,
-                            formatBoth(question.value, settings.digitModel),
-                        ),
+                    ListenFeedback(
+                        uiState = uiState,
+                        question = question,
+                        digitModel = settings.digitModel,
+                        onNext = viewModel::nextQuestion,
                     )
-                    Button(
-                        onClick = viewModel::nextQuestion,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            text = stringResource(
-                                if (uiState.currentIndex == uiState.questions.lastIndex) {
-                                    R.string.game_see_score
-                                } else {
-                                    R.string.game_next
-                                },
-                            ),
-                        )
-                    }
                 } else {
                     Button(
                         onClick = viewModel::validate,
@@ -466,31 +400,23 @@ private fun AnswerSlot(
     digit: String?,
     digitModel: DigitModel,
 ) {
-    Box(
+    Card(
         modifier = Modifier
             .width(56.dp)
             .height(64.dp),
-        contentAlignment = Alignment.Center,
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
-        Card(
-            modifier = Modifier.fillMaxSize(),
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        ) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
-                    text = when (digit) {
-                        null -> ""
-                        else -> formatDigits(digit.toInt(), digitModel)
-                    },
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(
+                text = digit?.let { formatDigits(it.toInt(), digitModel) }.orEmpty(),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 }

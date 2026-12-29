@@ -43,8 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sifr.app.R
-import com.sifr.app.data.ArabicNumbers
-import com.sifr.app.data.DigitModel
 import com.sifr.app.ui.settings.SettingsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,33 +94,18 @@ fun TraceGameScreen(
                     onRestart = viewModel::restart,
                 )
             } else {
-                val digit = uiState.currentDigit
-                val digitText = if (settings.digitModel == DigitModel.EASTERN) {
-                    ArabicNumbers.toEasternDigits(digit)
-                } else {
-                    digit.toString()
-                }
+                val digitText = formatDigits(uiState.currentDigit, settings.digitModel)
                 GameProgressHeader(
                     index = uiState.currentIndex,
                     total = uiState.digits.size,
                     score = uiState.score,
                     bestScore = progress.bestScore,
                 )
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
-                ) {
+                GamePromptCard {
                     Text(
                         text = stringResource(R.string.game_trace_prompt, digitText),
                         style = MaterialTheme.typography.titleLarge,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
                     )
                 }
                 TraceBoard(
@@ -140,20 +123,10 @@ fun TraceGameScreen(
                             correct = true,
                             text = stringResource(R.string.game_trace_correct, digitText),
                         )
-                        Button(
+                        NextQuestionButton(
+                            isLast = uiState.currentIndex == uiState.digits.lastIndex,
                             onClick = viewModel::nextDigit,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(
-                                text = stringResource(
-                                    if (uiState.currentIndex == uiState.digits.lastIndex) {
-                                        R.string.game_see_score
-                                    } else {
-                                        R.string.game_next
-                                    },
-                                ),
-                            )
-                        }
+                        )
                     }
                     TraceResult.FAIL -> {
                         AnswerFeedbackCard(
@@ -231,35 +204,24 @@ private fun TraceBoard(
             modifier = Modifier
                 .fillMaxSize()
                 .pointerInput(attempt) {
+                    val width = size.width.coerceAtLeast(1)
+                    val height = size.height.coerceAtLeast(1)
+                    fun normalize(position: Offset) = Offset(position.x / width, position.y / height)
+                    fun finishStroke() {
+                        if (current.isNotEmpty()) onStrokesChange(strokes + listOf(current))
+                        onCurrentChange(emptyList())
+                    }
                     detectDragGestures(
                         onDragStart = { position ->
                             onStrokesChange(emptyList())
-                            onCurrentChange(
-                                listOf(
-                                    Offset(
-                                        position.x / size.width.coerceAtLeast(1),
-                                        position.y / size.height.coerceAtLeast(1),
-                                    ),
-                                ),
-                            )
+                            onCurrentChange(listOf(normalize(position)))
                         },
                         onDrag = { change, _ ->
                             change.consume()
-                            val position = change.position
-                            val point = Offset(
-                                position.x / size.width.coerceAtLeast(1),
-                                position.y / size.height.coerceAtLeast(1),
-                            )
-                            onCurrentChange(current + point)
+                            onCurrentChange(current + normalize(change.position))
                         },
-                        onDragEnd = {
-                            if (current.isNotEmpty()) onStrokesChange(strokes + listOf(current))
-                            onCurrentChange(emptyList())
-                        },
-                        onDragCancel = {
-                            if (current.isNotEmpty()) onStrokesChange(strokes + listOf(current))
-                            onCurrentChange(emptyList())
-                        },
+                        onDragEnd = { finishStroke() },
+                        onDragCancel = { finishStroke() },
                     )
                 },
         ) {
