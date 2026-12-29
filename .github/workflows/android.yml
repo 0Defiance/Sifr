@@ -3,6 +3,10 @@ name: Build APK Sifr
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'tools/**'
+      - 'AUDIO_*'
+      - '.github/workflows/fetch-operation-words.yml'
   workflow_dispatch:
 
 permissions:
