@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,3 +32,15 @@ jobs:
         with:
           name: sifr-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
+      - name: Mettre l'APK en release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk Sifr-debug.apk
+          if gh release view apk-debug >/dev/null 2>&1; then
+            gh release upload apk-debug Sifr-debug.apk --clobber
+          else
+            gh release create apk-debug Sifr-debug.apk -t "Sifr APK debug" -n "Derniere version de test (debug)."
+          fi
