@@ -4,16 +4,22 @@ import android.app.Application
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +36,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sifr.app.R
+import com.sifr.app.ui.audio.rememberSifrSpeaker
+import com.sifr.app.ui.settings.SettingsViewModel
 import com.sifr.app.ui.theme.OnSuccessContainer
 import com.sifr.app.ui.theme.SuccessContainer
 
@@ -38,6 +46,7 @@ import com.sifr.app.ui.theme.SuccessContainer
 fun ChoiceGameScreen(
     mode: ChoiceGameMode,
     onBack: () -> Unit,
+    settingsViewModel: SettingsViewModel = viewModel(),
 ) {
     val context = LocalContext.current
     val viewModel: ChoiceGameViewModel = viewModel(
@@ -50,6 +59,8 @@ fun ChoiceGameScreen(
     )
     val uiState by viewModel.uiState.collectAsState()
     val progress by viewModel.progress.collectAsState()
+    val settings by settingsViewModel.settings.collectAsState()
+    val speaker = rememberSifrSpeaker(settings.voiceEnabled, settings.speechRate)
     val titleRes = if (mode == ChoiceGameMode.CALC) {
         R.string.game_calc_title
     } else {
@@ -111,6 +122,32 @@ fun ChoiceGameScreen(
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                     )
+                    if (question.signWord.isNotEmpty()) {
+                        Text(
+                            text = "${question.signWord}  ·  ${question.signTransliteration}",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            textAlign = TextAlign.Center,
+                        )
+                        Text(
+                            text = question.transliteration,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                        if (speaker.canPlay(null)) {
+                            OutlinedButton(
+                                onClick = { speaker.playOrSpeak(null, question.arabic) },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.PlayArrow,
+                                    contentDescription = null,
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(text = stringResource(R.string.game_calc_listen))
+                            }
+                        }
+                    }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     question.options.chunked(2).forEach { rowOptions ->

@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sifr.app.data.ActivityProgress
+import com.sifr.app.data.ArithmeticSign
+import com.sifr.app.data.ArithmeticWords
 import com.sifr.app.data.SifrProgress
 import com.sifr.app.data.SifrSettings
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,6 +28,12 @@ data class ChoiceQuestion(
     val prompt: String,
     val answer: Int,
     val options: List<Int>,
+    /** Mot arabe du signe (plus, moins, fois, divisé par), vide pour les suites. */
+    val signWord: String = "",
+    val signTransliteration: String = "",
+    /** Opération lue en arabe : elle sert à la voix. */
+    val arabic: String = "",
+    val transliteration: String = "",
 )
 
 data class ChoiceGameUiState(
@@ -147,22 +155,28 @@ class ChoiceGameViewModel(
             GameLevel.MOYEN -> 5
             GameLevel.DIFFICILE -> 10
         }
-        val kind = if (multiplierMax > 0) Random.nextInt(3) else Random.nextInt(2)
-        val (prompt, answer) = when (kind) {
+        val kinds = if (multiplierMax > 0) 4 else 2
+        val kind = Random.nextInt(kinds)
+        val (a, sign, b, answer) = when (kind) {
             0 -> {
-                val a = Random.nextInt(1, max)
-                val b = Random.nextInt(1, max - a + 1)
-                "$a + $b = ?" to a + b
+                val first = Random.nextInt(1, max)
+                val second = Random.nextInt(1, max - first + 1)
+                CalcOp(first, ArithmeticSign.PLUS, second, first + second)
             }
             1 -> {
-                val a = Random.nextInt(3, max + 1)
-                val b = Random.nextInt(1, a)
-                "$a − $b = ?" to a - b
+                val first = Random.nextInt(3, max + 1)
+                val second = Random.nextInt(1, first)
+                CalcOp(first, ArithmeticSign.MINUS, second, first - second)
+            }
+            2 -> {
+                val first = Random.nextInt(2, multiplierMax + 1)
+                val second = Random.nextInt(2, 11)
+                CalcOp(first, ArithmeticSign.TIMES, second, first * second)
             }
             else -> {
-                val a = Random.nextInt(2, multiplierMax + 1)
-                val b = Random.nextInt(2, 11)
-                "$a × $b = ?" to a * b
+                val second = Random.nextInt(2, multiplierMax + 1)
+                val quotient = Random.nextInt(2, 11)
+                CalcOp(second * quotient, ArithmeticSign.DIVIDE, second, quotient)
             }
         }
         val range = when (level) {
@@ -170,8 +184,24 @@ class ChoiceGameViewModel(
             GameLevel.MOYEN -> 0..40
             GameLevel.DIFFICILE -> 0..120
         }
-        return ChoiceQuestion(prompt = prompt, answer = answer, options = buildOptions(answer, range))
+        val spoken = ArithmeticWords.read(a, sign, b)
+        return ChoiceQuestion(
+            prompt = "$a ${sign.symbol} $b = ?",
+            answer = answer,
+            options = buildOptions(answer, range),
+            signWord = sign.arabic,
+            signTransliteration = sign.transliteration,
+            arabic = spoken.arabic,
+            transliteration = spoken.transliteration,
+        )
     }
+
+    private data class CalcOp(
+        val a: Int,
+        val sign: ArithmeticSign,
+        val b: Int,
+        val answer: Int,
+    )
 
     private fun buildMissingQuestion(level: GameLevel): ChoiceQuestion {
         val maxStart = when (level) {

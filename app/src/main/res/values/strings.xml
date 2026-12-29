@@ -82,7 +82,8 @@
     <string name="game_number_quiz_correct">Bravo ! C\'est le nombre %1$s.</string>
     <string name="game_number_quiz_wrong">Non. C\'était le nombre %1$s.</string>
     <string name="game_calc_title">Calcul rapide</string>
-    <string name="game_calc_description">Résous 5 opérations : additions, soustractions et multiplications.</string>
+    <string name="game_calc_description">Résous 5 opérations : additions, soustractions, multiplications et divisions.</string>
+    <string name="game_calc_listen">Écouter l\'opération en arabe</string>
     <string name="game_calc_prompt">Combien font ?</string>
     <string name="game_missing_title">Qu\'est-ce qui manque ?</string>
     <string name="game_missing_description">Trouve le nombre qui manque dans la suite.</string>
