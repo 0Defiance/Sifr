@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Sifr</string>
+
+    <string name="home_title">Sifr</string>
+    <string name="home_greeting">Bonjour, %1$s !</string>
+    <string name="home_profile_content_description">Ouvrir le profil</string>
+    <string name="home_level">Niveau %1$d</string>
+    <string name="home_daily_goal">Objectif du jour : %1$d min</string>
+    <string name="home_daily_goal_progress">%1$d / %2$d min</string>
+    <string name="home_next_lesson_label">Prochaine leçon</string>
+    <string name="home_next_lesson_module">Module %1$d</string>
+    <string name="home_next_lesson_continue">Continuer</string>
+    <string name="home_sections_title">Explorer</string>
+
+    <string name="section_lessons">Leçons</string>
+    <string name="section_revision">Révision</string>
+    <string name="section_recitation">Récitation</string>
+    <string name="section_games">Jeux</string>
+    <string name="section_progress">Progression</string>
+    <string name="section_settings">Réglages</string>
+
+    <string name="placeholder_lessons">Les leçons sur les chiffres de 0 à 9 arrivent bientôt.</string>
+    <string name="placeholder_revision">La révision de ce que tu as appris arrive bientôt.</string>
+    <string name="placeholder_recitation">Le mode récitation arrive bientôt.</string>
+    <string name="placeholder_games">Les jeux pour s\'entraîner arrivent bientôt.</string>
+    <string name="placeholder_progress">Ta progression détaillée arrive bientôt.</string>
+    <string name="placeholder_settings">Les réglages arrivent bientôt.</string>
+    <string name="placeholder_profiles">La gestion des profils arrive bientôt.</string>
+
+    <string name="back">Retour</string>
+</resources>
