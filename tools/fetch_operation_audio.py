@@ -3,6 +3,7 @@
 les convertit en WAV dans app/src/main/res/raw, puis lance assembleDebug.
 
 Usage : python3 tools/fetch_operation_audio.py
+Variable SKIP_BUILD=1 : ne pas lancer Gradle (utilise par GitHub Actions).
 """
 import json
 import os
@@ -107,6 +108,8 @@ def main():
     with open(os.path.join(ROOT, "AUDIO_CREDITS_WORDS.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(credits) + "\n")
     print("Credits ecrits dans AUDIO_CREDITS_WORDS.md")
+    if os.environ.get("SKIP_BUILD") == "1":
+        return 0
     gradlew = os.path.join(ROOT, "gradlew")
     os.chmod(gradlew, 0o755)
     return subprocess.call([gradlew, "assembleDebug", "--console=plain"], cwd=ROOT)
