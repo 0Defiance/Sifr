@@ -11,12 +11,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, "app", "src", "main", "res", "raw")
 UA = {"User-Agent": "SifrAudioScript/1.0 (https://github.com/0Defiance/Sifr)"}
+API = "https://commons.wikimedia.org/w/api.php"
 
 WORDS = [
     ("16", "زائد"),
@@ -24,6 +26,11 @@ WORDS = [
     ("18", "في"),
     ("19", "على"),
     ("20", "يساوي"),
+]
+AUDIO_EXT = (".wav", ".ogg", ".oga", ".mp3", ".flac")
+CATEGORIES = [
+    "Category:Lingua Libre pronunciation-ara",
+    "Category:Arabic pronunciation",
 ]
 
 
@@ -34,38 +41,53 @@ def get_json(url, params):
         return json.loads(r.read().decode("utf-8"))
 
 
-def find_audio(word):
-    """Cherche un enregistrement Lingua Libre du mot et renvoie son nom de fichier."""
-    data = get_json("https://lingualibre.org/api.php", {
-        "action": "wbsearchentities", "search": word, "language": "ar",
-        "uselang": "ar", "type": "item", "limit": 10, "format": "json",
-    })
-    ids = [x["id"] for x in data.get("search", [])]
-    if not ids:
+def strip_marks(text):
+    """Enleve les harakat pour comparer les mots."""
+    return "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn")
+
+
+def all_category_files():
+    titles = []
+    for cat in CATEGORIES:
+        cont = {}
+        while True:
+            params = {
+                "action": "query", "list": "categorymembers", "cmtitle": cat,
+                "cmtype": "file", "cmlimit": 500, "format": "json",
+            }
+            params.update(cont)
+            d = get_json(API, params)
+            titles += [m["title"] for m in d.get("query", {}).get("categorymembers", [])]
+            if "continue" in d:
+                cont = d["continue"]
+            else:
+                break
+        print("Categorie lue :", cat, len(titles))
+    return titles
+
+
+def find_audio(word, titles):
+    """Cherche un fichier dont le nom se termine par -<mot>.wav (ou .ogg)."""
+    target = strip_marks(word)
+    candidates = []
+    for title in titles:
+        name = title[5:] if title.startswith("File:") else title
+        low = name.lower()
+        if not low.endswith(AUDIO_EXT):
+            continue
+        stem = low.rsplit(".", 1)[0]
+        tail = strip_marks(stem.rsplit("-", 1)[-1])
+        if tail == target:
+            score = 0 if "(ara)" in name else 1
+            candidates.append((score, len(name), name))
+    if not candidates:
         return None
-    entities = get_json("https://lingualibre.org/api.php", {
-        "action": "wbgetentities", "ids": "|".join(ids[:10]),
-        "props": "claims", "format": "json",
-    })
-    found = []
-    for ent in entities.get("entities", {}).values():
-        for claims in ent.get("claims", {}).values():
-            for c in claims:
-                try:
-                    val = c["mainsnak"]["datavalue"]["value"]
-                except (KeyError, TypeError):
-                    continue
-                if isinstance(val, str) and val.lower().endswith((".wav", ".ogg", ".oga", ".mp3", ".flac")):
-                    found.append(val.removeprefix("File:").replace("_", " "))
-    if not found:
-        return None
-    # Preferer une prise de son en arabe (ara).
-    found.sort(key=lambda n: 0 if "(ara)" in n else 1)
-    return found[0]
+    candidates.sort()
+    return candidates[0][2]
 
 
 def download(filename, dest):
-    info = get_json("https://commons.wikimedia.org/w/api.php", {
+    info = get_json(API, {
         "action": "query", "titles": "File:" + filename, "prop": "imageinfo",
         "iiprop": "url|extmetadata", "format": "json",
     })
@@ -87,11 +109,12 @@ def main():
         print("ffmpeg manquant : sudo apt-get update && sudo apt-get install -y ffmpeg")
         return 1
     os.makedirs(RAW, exist_ok=True)
+    titles = all_category_files()
     credits = ["## Mots des operations (hors ligne)", ""]
     with tempfile.TemporaryDirectory() as tmp:
         for vid, word in WORDS:
             print("Recherche :", word)
-            filename = find_audio(word)
+            filename = find_audio(word, titles)
             if not filename:
                 print("ERREUR : aucun enregistrement trouve pour", word)
                 return 1
@@ -117,5 +140,3 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-
-# relance
