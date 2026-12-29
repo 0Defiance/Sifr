@@ -34,6 +34,8 @@ data class ChoiceQuestion(
     /** Opération lue en arabe : elle sert à la voix. */
     val arabic: String = "",
     val transliteration: String = "",
+    /** Signe de l'operation, pour jouer le son enregistre. */
+    val sign: ArithmeticSign? = null,
 )
 
 data class ChoiceGameUiState(
@@ -189,6 +191,7 @@ class ChoiceGameViewModel(
             prompt = "$a ${sign.symbol} $b = ?",
             answer = answer,
             options = buildOptions(answer, range),
+            sign = sign,
             signWord = sign.arabic,
             signTransliteration = sign.transliteration,
             arabic = spoken.arabic,

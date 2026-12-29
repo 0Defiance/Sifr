@@ -341,7 +341,7 @@ private fun ModuleDetailScreen(
             }
 
             module.notes.forEach { note ->
-                val clip = note.audioId?.let { SifrAudio.instruction(it) }
+                val clip = (note.audioId?.let { SifrAudio.vocab(it) } ?: SifrAudio.vocabByArabic(note.arabic) ?: SifrAudio.instruction(note.audioId.orEmpty()))
                 NoteCard(
                     note = note,
                     showTransliteration = settings.showTransliteration,

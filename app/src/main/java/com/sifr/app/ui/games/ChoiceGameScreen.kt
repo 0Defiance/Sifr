@@ -36,6 +36,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sifr.app.R
+import com.sifr.app.data.SifrAudio
 import com.sifr.app.ui.audio.rememberSifrSpeaker
 import com.sifr.app.ui.settings.SettingsViewModel
 import com.sifr.app.ui.theme.OnSuccessContainer
@@ -135,9 +136,9 @@ fun ChoiceGameScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                         )
-                        if (speaker.canPlay(null)) {
+                        if (speaker.canPlay(question.sign?.let { SifrAudio.sign(it) })) {
                             OutlinedButton(
-                                onClick = { speaker.playOrSpeak(null, question.arabic) },
+                                onClick = { speaker.playOrSpeak(question.sign?.let { SifrAudio.sign(it) }, question.arabic) },
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.PlayArrow,
