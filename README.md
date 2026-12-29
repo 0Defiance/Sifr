@@ -23,6 +23,7 @@ app/src/main/java/com/sifr/app/
 ├── MainActivity.kt
 ├── navigation/          # destinations et NavHost
 └── ui/
+    ├── games/           # écran Jeux et jeu Compter les étoiles
     ├── home/            # état, ViewModel et écran d'accueil
     ├── lessons/         # écran Leçons (chiffres 0 à 9)
     ├── recitation/      # mode récitation (écoute, enregistrement, score)
@@ -45,4 +46,5 @@ L'APK est généré dans `app/build/outputs/apk/debug/app-debug.apk`.
 - Écran Leçons : module 1 sur les chiffres de 0 à 9, avec formes orientale et occidentale, nom arabe et translittération.
 - Écran Révision : quiz de 10 questions sur les chiffres (forme orientale ou occidentale), 4 réponses possibles, retour immédiat et score final.
 - Écran Récitation : sessions de 5 chiffres, écoute par la voix du téléphone (TTS arabe, avec message si la voix manque), enregistrement micro et réécoute, note de fin de session.
-- Écrans en attente : Profils, Jeux, Progression, Réglages.
+- Écran Jeux : jeu « Compter les étoiles » (5 manches, 4 réponses avec les deux écritures, retour immédiat et score), les autres jeux arrivent plus tard.
+- Écrans en attente : Profils, Progression, Réglages.

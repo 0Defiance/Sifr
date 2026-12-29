@@ -60,7 +60,23 @@
     <string name="recitation_score_message">Tu as récité tous les chiffres.</string>
     <string name="recitation_restart">Recommencer</string>
 
-    <string name="placeholder_games">Les jeux pour s\'entraîner arrivent bientôt.</string>
+    <string name="game_play">Jouer</string>
+    <string name="games_coming_soon">D\'autres jeux arrivent bientôt.</string>
+    <string name="game_question_format">Question %1$d / %2$d</string>
+    <string name="game_score_format">Score : %1$d / %2$d</string>
+    <string name="game_star_count_title">Compter les étoiles</string>
+    <string name="game_star_count_description">Compte les étoiles et choisis le bon nombre.</string>
+    <string name="game_star_count_prompt">Combien d\'étoiles vois-tu ?</string>
+    <string name="game_star_count_correct">Bravo ! Il y a %1$d étoiles.</string>
+    <string name="game_star_count_wrong">Non. Il y avait %1$d étoiles.</string>
+    <string name="game_next">Question suivante</string>
+    <string name="game_see_score">Voir le score</string>
+    <string name="game_score_title">Jeu terminé !</string>
+    <string name="game_score_perfect">Parfait, tout est juste !</string>
+    <string name="game_score_good">Très bien !</string>
+    <string name="game_score_retry">Continue à t\'entraîner.</string>
+    <string name="game_restart">Rejouer</string>
+
     <string name="placeholder_progress">Ta progression détaillée arrive bientôt.</string>
     <string name="placeholder_settings">Les réglages arrivent bientôt.</string>
     <string name="placeholder_profiles">La gestion des profils arrive bientôt.</string>

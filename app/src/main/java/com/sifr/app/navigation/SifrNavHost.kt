@@ -6,6 +6,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.sifr.app.R
+import com.sifr.app.ui.games.GamesScreen
+import com.sifr.app.ui.games.STAR_COUNT_GAME_ROUTE
+import com.sifr.app.ui.games.StarCountScreen
 import com.sifr.app.ui.home.HomeScreen
 import com.sifr.app.ui.home.HomeViewModel
 import com.sifr.app.ui.lessons.LessonsScreen
@@ -47,11 +50,13 @@ fun SifrNavHost() {
             RecitationScreen(onBack = { navController.popBackStack() })
         }
         composable(SifrDestination.Games.route) {
-            SectionPlaceholderScreen(
-                title = SifrDestination.Games.labelRes,
-                messageRes = R.string.placeholder_games,
+            GamesScreen(
                 onBack = { navController.popBackStack() },
+                onStarCountClick = { navController.navigate(STAR_COUNT_GAME_ROUTE) },
             )
+        }
+        composable(STAR_COUNT_GAME_ROUTE) {
+            StarCountScreen(onBack = { navController.popBackStack() })
         }
         composable(SifrDestination.Progress.route) {
             SectionPlaceholderScreen(
