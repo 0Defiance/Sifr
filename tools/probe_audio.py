@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
-"""Diagnostic : teste les sources en ligne pour les 5 mots des operations.
-Ecrit le resultat dans AUDIO_REPORT.md.
-"""
+"""Diagnostic : chercher File:Ar-<mot>.ogg/.wav sur Wikimedia Commons."""
 import json
-import traceback
 import urllib.parse
 import urllib.request
 
@@ -16,56 +13,34 @@ def fetch(url, params):
     full = url + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(full, headers=UA)
     with urllib.request.urlopen(req, timeout=20) as r:
-        body = r.read().decode("utf-8", "replace")
-        return r.status, body
+        return json.loads(r.read().decode("utf-8", "replace"))
 
 
-def log(*a):
-    lines.append(" ".join(str(x) for x in a))
-
-
+api = "https://commons.wikimedia.org/w/api.php"
 for word in WORDS:
-    log("##", word)
-    # 1. Lingua Libre Wikibase
+    lines.append("## " + word)
+    titles = ["File:Ar-%s%s" % (word, ext) for ext in (".ogg", ".wav", ".oga", ".mp3")]
     try:
-        st, body = fetch("https://lingualibre.org/api.php", {
-            "action": "wbsearchentities", "search": word, "language": "ar",
-            "uselang": "ar", "type": "item", "limit": 5, "format": "json",
-        })
-        log("LL status", st, "body", body[:400].replace("\n", " "))
-    except Exception:
-        log("LL ERROR", traceback.format_exc().replace("\n", " | ")[:400])
-    # 2. Commons search Lingua Libre
+        d = fetch(api, {"action": "query", "titles": "|".join(titles),
+                         "prop": "imageinfo", "iiprop": "url|size|extmetadata", "format": "json"})
+        for p in d.get("query", {}).get("pages", {}).values():
+            if "imageinfo" in p:
+                ii = p["imageinfo"][0]
+                lic = ii.get("extmetadata", {}).get("LicenseShortName", {}).get("value", "?")
+                lines.append("- TROUVE %s | %s | %s octets | %s" % (p["title"], lic, ii.get("size"), ii["url"][:120]))
+            elif p.get("missing") is not None:
+                lines.append("- absent %s" % p.get("title"))
+    except Exception as e:
+        lines.append("- ERREUR titres: %r" % e)
     try:
-        st, body = fetch("https://commons.wikimedia.org/w/api.php", {
-            "action": "query", "list": "search", "srnamespace": 6, "srlimit": 5,
-            "srsearch": 'intitle:"LL-Q" ' + word, "format": "json",
-        })
-        try:
-            titles = [x["title"] for x in json.loads(body).get("query", {}).get("search", [])]
-        except Exception:
-            titles = ["parse err"]
-        log("Commons LL status", st, "titles", titles)
-    except Exception:
-        log("Commons LL ERROR", traceback.format_exc().replace("\n", " | ")[:400])
-    # 3. Commons search simple
-    try:
-        st, body = fetch("https://commons.wikimedia.org/w/api.php", {
-            "action": "query", "list": "search", "srnamespace": 6, "srlimit": 5,
-            "srsearch": word + " filetype:audio", "format": "json",
-        })
-        try:
-            titles = [x["title"] for x in json.loads(body).get("query", {}).get("search", [])]
-        except Exception:
-            titles = ["parse err"]
-        log("Commons simple status", st, "titles", titles)
-    except Exception:
-        log("Commons simple ERROR", traceback.format_exc().replace("\n", " | ")[:400])
+        d = fetch(api, {"action": "query", "list": "search", "srnamespace": 6, "srlimit": 10,
+                         "srsearch": 'intitle:"Ar-%s"' % word, "format": "json"})
+        lines.append("- recherche: %s" % [x["title"] for x in d.get("query", {}).get("search", [])])
+    except Exception as e:
+        lines.append("- ERREUR recherche: %r" % e)
 
 lines.append("")
 lines.append("Python OK")
 with open("AUDIO_REPORT.md", "w", encoding="utf-8") as f:
-    f.write("# Rapport audio\n\n" + "\n\n".join(lines) + "\n")
+    f.write("# Rapport audio\n\n" + "\n".join(lines) + "\n")
 print("rapport ecrit")
-
-# v2
