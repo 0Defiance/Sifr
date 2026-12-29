@@ -1,0 +1,32 @@
+name: Sonde sources audio libres
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'tools/probe_free_audio.py'
+      - '.github/workflows/probe-free-audio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Sonder
+        run: python tools/probe_free_audio.py
+        continue-on-error: true
+      - name: Commiter le rapport
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add AUDIO_SOURCES_REPORT.md || true
+          git commit -m "Rapport des sources audio libres" || true
+          git push
