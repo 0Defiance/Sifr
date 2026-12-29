@@ -67,3 +67,5 @@ lines.append("Python OK")
 with open("AUDIO_REPORT.md", "w", encoding="utf-8") as f:
     f.write("# Rapport audio\n\n" + "\n\n".join(lines) + "\n")
 print("rapport ecrit")
+
+# v2
