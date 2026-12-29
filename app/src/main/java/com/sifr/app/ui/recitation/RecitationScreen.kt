@@ -44,6 +44,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -88,8 +89,13 @@ fun RecitationScreen(
 
     var ttsState by remember { mutableStateOf(TtsState.Loading) }
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
+    var voiceRetry by remember { mutableStateOf(0) }
 
-    DisposableEffect(settings.voiceEnabled) {
+    LaunchedEffect(tts, settings.speechRate) {
+        tts?.setSpeechRate(settings.speechRate)
+    }
+
+    DisposableEffect(settings.voiceEnabled, voiceRetry) {
         if (!settings.voiceEnabled) {
             tts?.stop()
             tts = null
@@ -101,7 +107,7 @@ fun RecitationScreen(
                 val current = engine
                 if (status == TextToSpeech.SUCCESS && current != null) {
                     val result = current.setLanguage(Locale("ar"))
-                    current.setSpeechRate(0.8f)
+                    current.setSpeechRate(settings.speechRate)
                     if (result == TextToSpeech.LANG_MISSING_DATA ||
                         result == TextToSpeech.LANG_NOT_SUPPORTED
                     ) {
@@ -216,7 +222,12 @@ fun RecitationScreen(
                     ) {
                         ListenButtonContent()
                     }
-                    TtsState.Unavailable -> VoiceUnavailableCard()
+                    TtsState.Unavailable -> VoiceUnavailableCard(
+                        onRetry = {
+                            ttsState = TtsState.Loading
+                            voiceRetry++
+                        },
+                    )
                 }
                 key(digit.value) {
                     RecordingControls()
@@ -341,7 +352,7 @@ private fun RecitationGlyph(
 }
 
 @Composable
-private fun VoiceUnavailableCard() {
+private fun VoiceUnavailableCard(onRetry: () -> Unit) {
     val context = LocalContext.current
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -368,6 +379,12 @@ private fun VoiceUnavailableCard() {
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = stringResource(R.string.recitation_open_settings))
+            }
+            OutlinedButton(
+                onClick = onRetry,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = stringResource(R.string.recitation_retry_voice))
             }
         }
     }
@@ -407,6 +424,7 @@ private fun RecordingControls() {
     var recorder by remember { mutableStateOf<MediaRecorder?>(null) }
     var player by remember { mutableStateOf<MediaPlayer?>(null) }
     var permissionDenied by remember { mutableStateOf(false) }
+    var recordFailed by remember { mutableStateOf(false) }
 
     fun releasePlayer() {
         player?.let {
@@ -432,6 +450,7 @@ private fun RecordingControls() {
             recorder = rec
             phase = RecordingPhase.Recording
             permissionDenied = false
+            recordFailed = false
         } catch (_: Exception) {
             try {
                 rec.release()
@@ -439,6 +458,7 @@ private fun RecordingControls() {
             }
             recorder = null
             phase = RecordingPhase.Idle
+            recordFailed = true
         }
     }
 
@@ -560,6 +580,13 @@ private fun RecordingControls() {
         if (permissionDenied) {
             Text(
                 text = stringResource(R.string.recitation_record_permission_denied),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        if (recordFailed) {
+            Text(
+                text = stringResource(R.string.recitation_record_failed),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )

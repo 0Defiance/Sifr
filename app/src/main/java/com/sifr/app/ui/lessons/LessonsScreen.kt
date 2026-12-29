@@ -1,20 +1,30 @@
 package com.sifr.app.ui.lessons
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,17 +38,26 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sifr.app.R
+import com.sifr.app.data.AppSettings
 import com.sifr.app.data.DigitModel
-import com.sifr.app.ui.settings.SettingsViewModel
+import com.sifr.app.ui.theme.OnSuccessContainer
+import com.sifr.app.ui.theme.SuccessContainer
 
 data class DigitLesson(
     val value: Int,
@@ -65,31 +84,45 @@ val digitLessons: List<DigitLesson> = listOf(
 @Composable
 fun LessonsScreen(
     onBack: () -> Unit,
-    viewModel: SettingsViewModel = viewModel(),
+    viewModel: LessonsViewModel = viewModel(),
 ) {
     val settings by viewModel.settings.collectAsState()
+    val completed by viewModel.completedModules.collectAsState()
+    var openModuleId by rememberSaveable { mutableIntStateOf(0) }
+    val openModule = lessonModules.firstOrNull { it.id == openModuleId }
 
+    BackHandler(enabled = openModule != null) { openModuleId = 0 }
+
+    if (openModule == null) {
+        ModulePathScreen(
+            completed = completed,
+            onBack = onBack,
+            onOpenModule = { module -> openModuleId = module.id },
+        )
+    } else {
+        ModuleDetailScreen(
+            module = openModule,
+            completed = openModule.id in completed,
+            settings = settings,
+            onBack = { openModuleId = 0 },
+            onComplete = { viewModel.completeModule(openModule.id) },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ModulePathScreen(
+    completed: Set<Int>,
+    onBack: () -> Unit,
+    onOpenModule: (LessonModule) -> Unit,
+) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.section_lessons),
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                ),
+            SifrTopBar(
+                title = stringResource(R.string.section_lessons),
+                onBack = onBack,
             )
         },
     ) { innerPadding ->
@@ -98,21 +131,20 @@ fun LessonsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                horizontal = 20.dp,
-                vertical = 12.dp,
-            ),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                LessonHeader()
+                PathHeader(completedCount = completed.size)
             }
-            items(digitLessons, key = { it.value }) { lesson ->
-                DigitCard(
-                    lesson = lesson,
-                    showTransliteration = settings.showTransliteration,
-                    digitModel = settings.digitModel,
+            items(lessonModules, key = { it.id }) { module ->
+                val unlocked = module.id == 1 || (module.id - 1) in completed
+                ModuleCard(
+                    module = module,
+                    unlocked = unlocked,
+                    completed = module.id in completed,
+                    onClick = { onOpenModule(module) },
                 )
             }
         }
@@ -120,7 +152,7 @@ fun LessonsScreen(
 }
 
 @Composable
-private fun LessonHeader() {
+private fun PathHeader(completedCount: Int) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -134,107 +166,225 @@ private fun LessonHeader() {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = stringResource(R.string.lesson_module_label),
-                style = MaterialTheme.typography.labelLarge,
-            )
-            Text(
-                text = stringResource(R.string.lesson_digits_title),
+                text = stringResource(R.string.lesson_path_title),
                 style = MaterialTheme.typography.headlineMedium,
             )
             Text(
-                text = stringResource(R.string.lesson_digits_intro),
+                text = stringResource(R.string.lesson_path_intro),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            Row(
+            Text(
+                text = "$completedCount / ${lessonModules.size}",
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ModuleCard(
+    module: LessonModule,
+    unlocked: Boolean,
+    completed: Boolean,
+    onClick: () -> Unit,
+) {
+    val container = when {
+        completed -> SuccessContainer
+        unlocked -> MaterialTheme.colorScheme.surface
+        else -> MaterialTheme.colorScheme.surfaceVariant
+    }
+    val content = when {
+        completed -> OnSuccessContainer
+        unlocked -> MaterialTheme.colorScheme.onSurface
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(enabled = unlocked, onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = container,
+            contentColor = content,
+            disabledContainerColor = container,
+            disabledContentColor = content,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (completed) {
+                            MaterialTheme.colorScheme.secondary
+                        } else {
+                            MaterialTheme.colorScheme.tertiaryContainer
+                        },
+                    ),
+                contentAlignment = Alignment.Center,
             ) {
-                ScriptChip(
-                    label = stringResource(R.string.lesson_eastern_label),
-                    sample = stringResource(R.string.lesson_eastern_digits),
-                    modifier = Modifier.weight(1f),
+                when {
+                    completed -> Icon(
+                        imageVector = Icons.Filled.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondary,
+                        modifier = Modifier.size(24.dp),
+                    )
+                    unlocked -> Text(
+                        text = module.id.toString(),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    )
+                    else -> Icon(
+                        imageVector = Icons.Filled.Lock,
+                        contentDescription = stringResource(R.string.lesson_locked),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+            }
+            Text(
+                text = module.title,
+                style = MaterialTheme.typography.titleMedium,
+            )
+            if (completed) {
+                Text(
+                    text = stringResource(R.string.lesson_completed),
+                    style = MaterialTheme.typography.bodySmall,
                 )
-                ScriptChip(
-                    label = stringResource(R.string.lesson_western_label),
-                    sample = stringResource(R.string.lesson_western_digits),
-                    modifier = Modifier.weight(1f),
+            } else if (!unlocked) {
+                Text(
+                    text = stringResource(R.string.lesson_locked),
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ScriptChip(
-    label: String,
-    sample: String,
-    modifier: Modifier = Modifier,
+private fun ModuleDetailScreen(
+    module: LessonModule,
+    completed: Boolean,
+    settings: AppSettings,
+    onBack: () -> Unit,
+    onComplete: () -> Unit,
 ) {
-    Box(
-        modifier = modifier
-            .background(
-                color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(14.dp),
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            SifrTopBar(
+                title = stringResource(R.string.lesson_module_label, module.id),
+                onBack = onBack,
             )
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-    ) {
+        },
+    ) { innerPadding ->
         Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
-                text = sample,
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodySmall,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-            )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.lesson_module_counter,
+                            module.id,
+                            lessonModules.size,
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                    Text(
+                        text = module.title,
+                        style = MaterialTheme.typography.headlineMedium,
+                    )
+                    Text(
+                        text = module.intro,
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+            }
+
+            module.numbers.forEach { number ->
+                NumberCard(
+                    number = number,
+                    showTransliteration = settings.showTransliteration,
+                    digitModel = settings.digitModel,
+                )
+            }
+
+            module.notes.forEach { note ->
+                NoteCard(
+                    note = note,
+                    showTransliteration = settings.showTransliteration,
+                )
+            }
+
+            if (completed) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = SuccessContainer,
+                        contentColor = OnSuccessContainer,
+                    ),
+                ) {
+                    Text(
+                        text = stringResource(R.string.lesson_completed_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.padding(20.dp),
+                    )
+                }
+            } else {
+                Button(
+                    onClick = onComplete,
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(vertical = 14.dp),
+                ) {
+                    Text(text = stringResource(R.string.lesson_mark_complete))
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun DigitCard(
-    lesson: DigitLesson,
+private fun NumberCard(
+    number: LessonNumber,
     showTransliteration: Boolean,
     digitModel: DigitModel,
 ) {
     val easternFirst = digitModel == DigitModel.EASTERN
-    val firstDigit = if (easternFirst) lesson.easternDigit else lesson.westernDigit
+    val firstDigit = if (easternFirst) number.eastern else number.western
     val firstLabel = stringResource(
         if (easternFirst) R.string.lesson_eastern_label_short else R.string.lesson_western_label_short,
     )
-    val firstContainer = if (easternFirst) {
-        MaterialTheme.colorScheme.tertiaryContainer
-    } else {
-        MaterialTheme.colorScheme.secondaryContainer
-    }
-    val firstContent = if (easternFirst) {
-        MaterialTheme.colorScheme.onTertiaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    }
-    val secondDigit = if (easternFirst) lesson.westernDigit else lesson.easternDigit
+    val secondDigit = if (easternFirst) number.western else number.eastern
     val secondLabel = stringResource(
         if (easternFirst) R.string.lesson_western_label_short else R.string.lesson_eastern_label_short,
     )
-    val secondContainer = if (easternFirst) {
-        MaterialTheme.colorScheme.secondaryContainer
-    } else {
-        MaterialTheme.colorScheme.tertiaryContainer
-    }
-    val secondContent = if (easternFirst) {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    } else {
-        MaterialTheme.colorScheme.onTertiaryContainer
-    }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -258,31 +408,106 @@ private fun DigitCard(
                 DigitGlyph(
                     digit = firstDigit,
                     label = firstLabel,
-                    containerColor = firstContainer,
-                    contentColor = firstContent,
+                    containerColor = if (easternFirst) {
+                        MaterialTheme.colorScheme.tertiaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    },
+                    contentColor = if (easternFirst) {
+                        MaterialTheme.colorScheme.onTertiaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    },
                 )
                 DigitGlyph(
                     digit = secondDigit,
                     label = secondLabel,
-                    containerColor = secondContainer,
-                    contentColor = secondContent,
+                    containerColor = if (easternFirst) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.tertiaryContainer
+                    },
+                    contentColor = if (easternFirst) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onTertiaryContainer
+                    },
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 TextWithArabicDirection(
-                    text = lesson.arabicName,
+                    text = number.masculine.arabic,
                     style = MaterialTheme.typography.titleLarge,
                 )
                 if (showTransliteration) {
                     Text(
                         text = stringResource(
                             R.string.lesson_transliteration_format,
-                            lesson.transliteration,
+                            number.masculine.transliteration,
                         ),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
+                number.feminine?.let { feminine ->
+                    TextWithArabicDirection(
+                        text = feminine.arabic,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    if (showTransliteration) {
+                        Text(
+                            text = stringResource(
+                                R.string.lesson_feminine_format,
+                                feminine.arabic,
+                                feminine.transliteration,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoteCard(
+    note: LessonNote,
+    showTransliteration: Boolean,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = note.french,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            TextWithArabicDirection(
+                text = note.arabic,
+                style = MaterialTheme.typography.titleLarge,
+            )
+            if (showTransliteration) {
+                Text(
+                    text = stringResource(
+                        R.string.lesson_transliteration_format,
+                        note.transliteration,
+                    ),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
         }
     }
@@ -292,8 +517,8 @@ private fun DigitCard(
 private fun DigitGlyph(
     digit: String,
     label: String,
-    containerColor: androidx.compose.ui.graphics.Color,
-    contentColor: androidx.compose.ui.graphics.Color,
+    containerColor: Color,
+    contentColor: Color,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -321,10 +546,10 @@ private fun DigitGlyph(
 @Composable
 private fun TextWithArabicDirection(
     text: String,
-    style: androidx.compose.ui.text.TextStyle,
+    style: TextStyle,
 ) {
     val layoutDirection = LocalLayoutDirection.current
-    androidx.compose.runtime.CompositionLocalProvider(
+    CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl,
     ) {
         Text(
@@ -338,4 +563,31 @@ private fun TextWithArabicDirection(
             modifier = Modifier.fillMaxWidth(),
         )
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SifrTopBar(
+    title: String,
+    onBack: () -> Unit,
+) {
+    TopAppBar(
+        title = {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+            )
+        },
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.back),
+                )
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.background,
+        ),
+    )
 }

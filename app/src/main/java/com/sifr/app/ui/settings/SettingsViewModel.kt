@@ -21,6 +21,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { store.setShowTransliteration(show) }
     }
 
+    fun setTextScale(scale: Float) {
+        viewModelScope.launch { store.setTextScale(scale) }
+    }
+
+    fun setSpeechRate(rate: Float) {
+        viewModelScope.launch { store.setSpeechRate(rate) }
+    }
+
     fun setDailyGoalMinutes(minutes: Int) {
         viewModelScope.launch { store.setDailyGoalMinutes(minutes) }
     }

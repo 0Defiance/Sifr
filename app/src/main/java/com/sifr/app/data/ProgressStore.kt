@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -19,6 +20,10 @@ data class ProgressSnapshot(
     val revision: ActivityProgress = ActivityProgress(),
     val starCount: ActivityProgress = ActivityProgress(),
     val recitation: ActivityProgress = ActivityProgress(),
+    val numberQuiz: ActivityProgress = ActivityProgress(),
+    val calc: ActivityProgress = ActivityProgress(),
+    val missing: ActivityProgress = ActivityProgress(),
+    val order: ActivityProgress = ActivityProgress(),
 )
 
 private val Context.progressDataStore: DataStore<Preferences> by preferencesDataStore(
@@ -26,62 +31,94 @@ private val Context.progressDataStore: DataStore<Preferences> by preferencesData
 )
 
 class ProgressStore(private val context: Context) {
-    val progress: Flow<ProgressSnapshot> = context.progressDataStore.data.map { prefs ->
+    fun progress(profile: String): Flow<ProgressSnapshot> = context.progressDataStore.data.map { prefs ->
         ProgressSnapshot(
-            revision = ActivityProgress(
-                lastScore = prefs[REVISION_LAST] ?: 0,
-                bestScore = prefs[REVISION_BEST] ?: 0,
-                sessions = prefs[REVISION_SESSIONS] ?: 0,
-            ),
-            starCount = ActivityProgress(
-                lastScore = prefs[STAR_COUNT_LAST] ?: 0,
-                bestScore = prefs[STAR_COUNT_BEST] ?: 0,
-                sessions = prefs[STAR_COUNT_SESSIONS] ?: 0,
-            ),
-            recitation = ActivityProgress(
-                lastScore = prefs[RECITATION_LAST] ?: 0,
-                bestScore = prefs[RECITATION_BEST] ?: 0,
-                sessions = prefs[RECITATION_SESSIONS] ?: 0,
-            ),
+            revision = activity(prefs, "revision", profile),
+            starCount = activity(prefs, "star_count", profile),
+            recitation = activity(prefs, "recitation", profile),
+            numberQuiz = activity(prefs, "number_quiz", profile),
+            calc = activity(prefs, "calc", profile),
+            missing = activity(prefs, "missing", profile),
+            order = activity(prefs, "order", profile),
         )
     }
 
-    suspend fun recordRevision(score: Int) {
-        record(REVISION_LAST, REVISION_BEST, REVISION_SESSIONS, score)
+    suspend fun recordRevision(profile: String, score: Int) {
+        record("revision", profile, score)
     }
 
-    suspend fun recordStarCount(score: Int) {
-        record(STAR_COUNT_LAST, STAR_COUNT_BEST, STAR_COUNT_SESSIONS, score)
+    suspend fun recordStarCount(profile: String, score: Int) {
+        record("star_count", profile, score)
     }
 
-    suspend fun recordRecitation(note: Int) {
-        record(RECITATION_LAST, RECITATION_BEST, RECITATION_SESSIONS, note)
+    suspend fun recordRecitation(profile: String, note: Int) {
+        record("recitation", profile, note)
     }
 
-    private suspend fun record(
-        lastKey: Preferences.Key<Int>,
-        bestKey: Preferences.Key<Int>,
-        sessionsKey: Preferences.Key<Int>,
-        score: Int,
-    ) {
+    suspend fun recordNumberQuiz(profile: String, score: Int) {
+        record("number_quiz", profile, score)
+    }
+
+    suspend fun recordCalc(profile: String, score: Int) {
+        record("calc", profile, score)
+    }
+
+    suspend fun recordMissing(profile: String, score: Int) {
+        record("missing", profile, score)
+    }
+
+    suspend fun recordOrder(profile: String, score: Int) {
+        record("order", profile, score)
+    }
+
+    private fun activity(prefs: Preferences, name: String, profile: String): ActivityProgress =
+        ActivityProgress(
+            lastScore = prefs[lastKey(name, profile)] ?: 0,
+            bestScore = prefs[bestKey(name, profile)] ?: 0,
+            sessions = prefs[sessionsKey(name, profile)] ?: 0,
+        )
+
+    private suspend fun record(name: String, profile: String, score: Int) {
         context.progressDataStore.edit { prefs ->
-            prefs[lastKey] = score
-            prefs[bestKey] = maxOf(prefs[bestKey] ?: 0, score)
-            prefs[sessionsKey] = (prefs[sessionsKey] ?: 0) + 1
+            val last = lastKey(name, profile)
+            val best = bestKey(name, profile)
+            val sessions = sessionsKey(name, profile)
+            prefs[last] = score
+            prefs[best] = maxOf(prefs[best] ?: 0, score)
+            prefs[sessions] = (prefs[sessions] ?: 0) + 1
         }
     }
 
-    private companion object {
-        val REVISION_LAST = intPreferencesKey("revision_last_score")
-        val REVISION_BEST = intPreferencesKey("revision_best_score")
-        val REVISION_SESSIONS = intPreferencesKey("revision_sessions")
-        val STAR_COUNT_LAST = intPreferencesKey("star_count_last_score")
-        val STAR_COUNT_BEST = intPreferencesKey("star_count_best_score")
-        val STAR_COUNT_SESSIONS = intPreferencesKey("star_count_sessions")
-        val RECITATION_LAST = intPreferencesKey("recitation_last_note")
-        val RECITATION_BEST = intPreferencesKey("recitation_best_note")
-        val RECITATION_SESSIONS = intPreferencesKey("recitation_sessions")
+    private fun lastKey(name: String, profile: String) =
+        intPreferencesKey("${name}_last_$profile")
+
+    private fun bestKey(name: String, profile: String) =
+        intPreferencesKey("${name}_best_$profile")
+
+    private fun sessionsKey(name: String, profile: String) =
+        intPreferencesKey("${name}_sessions_$profile")
+
+    fun completedModules(profile: String): Flow<Set<Int>> =
+        context.progressDataStore.data.map { prefs ->
+            parseModules(prefs[modulesKey(profile)])
+        }
+
+    suspend fun completeModule(profile: String, moduleId: Int) {
+        context.progressDataStore.edit { prefs ->
+            val key = modulesKey(profile)
+            val current = parseModules(prefs[key])
+            prefs[key] = (current + moduleId).sorted().joinToString(",")
+        }
     }
+
+    private fun parseModules(value: String?): Set<Int> =
+        value
+            ?.split(",")
+            ?.mapNotNull { it.trim().toIntOrNull() }
+            ?.toSet()
+            .orEmpty()
+
+    private fun modulesKey(profile: String) = stringPreferencesKey("lesson_modules_$profile")
 }
 
 object SifrProgress {

@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
 const val DEFAULT_DAILY_GOAL_MINUTES = 10
+const val DEFAULT_SPEECH_RATE = 0.85f
 
 private val DEFAULT_PROFILES = listOf("Lina")
 
@@ -28,6 +30,8 @@ data class AppSettings(
     val soundEnabled: Boolean = true,
     val voiceEnabled: Boolean = true,
     val todayUsageMillis: Long = 0L,
+    val textScale: Float = 1f,
+    val speechRate: Float = DEFAULT_SPEECH_RATE,
 )
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
@@ -55,6 +59,8 @@ class SettingsStore(private val context: Context) {
             } else {
                 0L
             },
+            textScale = (prefs[TEXT_SCALE] ?: 1f).coerceIn(1f, 1.3f),
+            speechRate = (prefs[SPEECH_RATE] ?: DEFAULT_SPEECH_RATE).coerceIn(0.5f, 1.3f),
         )
     }
 
@@ -85,6 +91,18 @@ class SettingsStore(private val context: Context) {
     suspend fun setVoiceEnabled(enabled: Boolean) {
         context.settingsDataStore.edit { prefs ->
             prefs[VOICE_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setTextScale(scale: Float) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[TEXT_SCALE] = scale.coerceIn(1f, 1.3f)
+        }
+    }
+
+    suspend fun setSpeechRate(rate: Float) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[SPEECH_RATE] = rate.coerceIn(0.5f, 1.3f)
         }
     }
 
@@ -154,6 +172,8 @@ class SettingsStore(private val context: Context) {
         val VOICE_ENABLED = booleanPreferencesKey("voice_enabled")
         val USAGE_DAY = stringPreferencesKey("usage_day")
         val USAGE_MILLIS = longPreferencesKey("usage_millis")
+        val TEXT_SCALE = floatPreferencesKey("text_scale")
+        val SPEECH_RATE = floatPreferencesKey("speech_rate")
     }
 }
 

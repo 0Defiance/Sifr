@@ -19,7 +19,16 @@
     <string name="section_progress">Progression</string>
     <string name="section_settings">Réglages</string>
 
-    <string name="lesson_module_label">Module 1</string>
+    <string name="lesson_path_title">Parcours des leçons</string>
+    <string name="lesson_path_intro">14 modules, des chiffres aux nombres du quotidien. Termine un module pour ouvrir le suivant.</string>
+    <string name="lesson_module_counter">Module %1$d / %2$d</string>
+    <string name="lesson_module_label">Module %1$d</string>
+    <string name="lesson_locked">Termine le module précédent pour l\'ouvrir.</string>
+    <string name="lesson_completed">Terminé</string>
+    <string name="lesson_completed_title">Module terminé !</string>
+    <string name="lesson_mark_complete">J\'ai terminé ce module</string>
+    <string name="lesson_back_to_path">Retour au parcours</string>
+    <string name="lesson_feminine_format">Féminin : %1$s (%2$s)</string>
     <string name="lesson_digits_title">Les chiffres de 0 à 9</string>
     <string name="lesson_digits_intro">Observe chaque chiffre dans les deux écritures et lis sa prononciation.</string>
     <string name="lesson_eastern_label">Arabe oriental</string>
@@ -56,6 +65,8 @@
     <string name="recitation_open_settings">Ouvrir les réglages du téléphone</string>
     <string name="recitation_voice_disabled">La voix est désactivée dans les réglages.</string>
     <string name="recitation_record_permission_denied">Le micro n\'est pas autorisé. Tu peux quand même écouter et répéter à voix haute.</string>
+    <string name="recitation_record_failed">Impossible de démarrer l\'enregistrement. Vérifie que le micro n\'est pas utilisé par une autre application.</string>
+    <string name="recitation_retry_voice">Réessayer la voix</string>
     <string name="recitation_score_title">Récitation terminée !</string>
     <string name="recitation_score_format">Note : %1$d / %2$d</string>
     <string name="recitation_score_message">Tu as récité tous les chiffres.</string>
@@ -65,6 +76,24 @@
     <string name="games_coming_soon">D\'autres jeux arrivent bientôt.</string>
     <string name="game_question_format">Question %1$d / %2$d</string>
     <string name="game_score_format">Score : %1$d / %2$d</string>
+    <string name="game_number_quiz_title">Reconnaître le nombre</string>
+    <string name="game_number_quiz_description">Lis le nom arabe du nombre et choisis sa valeur dans les deux écritures.</string>
+    <string name="game_number_quiz_prompt">Quel nombre est écrit en lettres arabes ?</string>
+    <string name="game_number_quiz_correct">Bravo ! C\'est le nombre %1$s.</string>
+    <string name="game_number_quiz_wrong">Non. C\'était le nombre %1$s.</string>
+    <string name="game_calc_title">Calcul rapide</string>
+    <string name="game_calc_description">Résous 5 opérations : additions, soustractions et multiplications.</string>
+    <string name="game_calc_prompt">Combien font ?</string>
+    <string name="game_missing_title">Qu\'est-ce qui manque ?</string>
+    <string name="game_missing_description">Trouve le nombre qui manque dans la suite.</string>
+    <string name="game_missing_prompt">Quel nombre remplace le point d\'interrogation ?</string>
+    <string name="game_order_title">Ranger les nombres</string>
+    <string name="game_order_description">Touche les 4 nombres du plus petit au plus grand, sans te tromper.</string>
+    <string name="game_order_prompt">Du plus petit au plus grand</string>
+    <string name="game_order_wrong">Ce n\'est pas le nombre suivant. Réessaie.</string>
+    <string name="game_order_round_done">Ordre correct !</string>
+    <string name="game_choice_correct">Bravo ! La réponse est %1$d.</string>
+    <string name="game_choice_wrong">Non. La réponse est %1$d.</string>
     <string name="game_star_count_title">Compter les étoiles</string>
     <string name="game_star_count_description">Compte les étoiles et choisis le bon nombre.</string>
     <string name="game_star_count_prompt">Combien d\'étoiles vois-tu ?</string>
@@ -93,6 +122,9 @@
     <string name="settings_display_title">Affichage</string>
     <string name="settings_transliteration_title">Afficher la prononciation</string>
     <string name="settings_transliteration_desc">Montre la prononciation à côté du nom arabe dans les leçons et la récitation.</string>
+    <string name="settings_text_size_title">Taille du texte</string>
+    <string name="settings_text_size_desc">Agrandit le texte de toute l\'application pour mieux lire.</string>
+    <string name="settings_text_size_option_format">%1$d %%</string>
     <string name="settings_goal_title">Objectif du jour</string>
     <string name="settings_goal_desc">Temps d\'apprentissage visé chaque jour.</string>
     <string name="settings_goal_option_format">%1$d min</string>
@@ -105,6 +137,11 @@
     <string name="settings_sound_effects_desc">Joue un son quand la réponse est juste ou fausse.</string>
     <string name="settings_voice_title">Voix du téléphone</string>
     <string name="settings_voice_desc">Lit les chiffres à voix haute en arabe dans la récitation.</string>
+    <string name="settings_speech_title">Vitesse de la voix</string>
+    <string name="settings_speech_desc">Choisis la vitesse de lecture en récitation.</string>
+    <string name="settings_speech_slow">Lent</string>
+    <string name="settings_speech_normal">Normal</string>
+    <string name="settings_speech_fast">Rapide</string>
 
     <string name="profiles_title">Profils</string>
     <string name="profiles_intro">Choisis un profil ou ajoute un prénom.</string>

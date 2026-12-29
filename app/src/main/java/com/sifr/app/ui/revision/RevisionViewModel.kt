@@ -10,10 +10,13 @@ import com.sifr.app.data.SifrProgress
 import com.sifr.app.data.SifrSettings
 import com.sifr.app.ui.lessons.DigitLesson
 import com.sifr.app.ui.lessons.digitLessons
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -39,23 +42,30 @@ data class RevisionUiState(
         get() = selectedValue != null
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class RevisionViewModel(application: Application) : AndroidViewModel(application) {
     private val store = SifrProgress.get(application)
     private val settingsStore = SifrSettings.get(application)
     private var soundEnabled = true
+    private var activeProfile = "Lina"
     private var toneGenerator: ToneGenerator? = null
 
     init {
         viewModelScope.launch {
-            settingsStore.settings.collect { soundEnabled = it.soundEnabled }
+            settingsStore.settings.collect {
+                soundEnabled = it.soundEnabled
+                activeProfile = it.activeProfile
+            }
         }
     }
 
     private val _uiState = MutableStateFlow(RevisionUiState(questions = buildQuestions()))
     val uiState: StateFlow<RevisionUiState> = _uiState.asStateFlow()
 
-    val progress: StateFlow<ActivityProgress> = store.progress
-        .map { it.revision }
+    val progress: StateFlow<ActivityProgress> = settingsStore.settings
+        .map { it.activeProfile }
+        .distinctUntilChanged()
+        .flatMapLatest { profile -> store.progress(profile).map { it.revision } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActivityProgress())
 
     fun selectAnswer(value: Int) {
@@ -97,7 +107,7 @@ class RevisionViewModel(application: Application) : AndroidViewModel(application
         if (state.currentIndex == state.questions.lastIndex) {
             _uiState.value = state.copy(finished = true)
             val score = state.score
-            viewModelScope.launch { store.recordRevision(score) }
+            viewModelScope.launch { store.recordRevision(activeProfile, score) }
         } else {
             _uiState.value = state.copy(
                 currentIndex = state.currentIndex + 1,

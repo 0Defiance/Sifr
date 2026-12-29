@@ -45,13 +45,17 @@ L'APK est généré dans `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## État actuel
 
-- Version `0.1.0` : structure Kotlin + Jetpack Compose, thème clair/sombre, navigation et écran d'accueil.
-- Écran Leçons : module 1 sur les chiffres de 0 à 9, avec formes orientale et occidentale, nom arabe et translittération.
+- Version `0.2.0` (versionCode 2) : structure Kotlin + Jetpack Compose, thème clair/sombre, navigation et écran d'accueil.
+- Générateur de noms arabes (`data/ArabicNumbers.kt`) : nom arabe (masculin et féminin) et translittération pour 0 à 1 000 000 000, avec les chiffres orientaux.
+- Écran Leçons : parcours de 14 modules (chiffres, dizaines, centaines, comparaison, suites, pairs et impairs, calculs, fractions, heure, date, monnaie et mesures). Chaque module s'ouvre quand le précédent est terminé ; la progression est enregistrée par profil.
+- Écran Leçons : les nombres des modules sont générés par le module de noms arabes.
 - Écran Révision : quiz de 10 questions sur les chiffres (forme orientale ou occidentale), 4 réponses possibles, retour immédiat et score final.
 - Écran Récitation : sessions de 5 chiffres, écoute par la voix du téléphone (TTS arabe, avec message si la voix manque), enregistrement micro et réécoute, note de fin de session.
-- Écran Jeux : jeu « Compter les étoiles » (5 manches, 4 réponses avec les deux écritures, retour immédiat et score), les autres jeux arrivent plus tard.
+- Écran Jeux : 5 jeux — « Compter les étoiles », « Reconnaître le nombre » (nom arabe à lire), « Calcul rapide » (+, −, ×), « Qu'est-ce qui manque ? » (suites) et « Ranger les nombres » (du plus petit au plus grand). Scores enregistrés par profil.
+- Récitation : vitesse de la voix réglable (lent, normal, rapide), bouton pour réessayer la voix arabe, message si le micro ne démarre pas.
 - Progression locale (DataStore) : dernier score, meilleur score et nombre de parties pour Révision, Récitation et Compter les étoiles ; affichés dans les écrans et conservés après la fermeture de l'application.
 - Écran Progression : meilleur score, dernier score et nombre de parties pour Révision, Récitation et Compter les étoiles.
-- Écran Réglages : afficher ou masquer la prononciation, choix de l'objectif du jour (5, 10, 15 ou 20 min), modèle de chiffres affiché en premier (oriental ou occidental), sons des exercices, voix du téléphone ; pris en compte dans Leçons, Récitation, Révision, Jeu Compter les étoiles et Accueil.
+- Écran Réglages : afficher ou masquer la prononciation, taille du texte (100 %, 115 % ou 130 %), choix de l'objectif du jour (5, 10, 15 ou 20 min), modèle de chiffres affiché en premier (oriental ou occidental), sons des exercices, voix du téléphone ; pris en compte dans Leçons, Récitation, Révision, Jeux et Accueil.
+- Progression par profil : scores, parties et modules terminés sont séparés pour chaque profil.
 - Accueil : le temps fait aujourd'hui est mesuré sur le téléphone et remplace le temps fictif. Aucune limite de temps par jour : l'application est prévue pour les adultes.
 - Écran Profils : liste des profils locaux, choix du profil actif (affiché sur l'accueil), ajout et suppression (au moins un profil gardé).

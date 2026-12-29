@@ -5,12 +5,16 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sifr.app.data.ActivityProgress
 import com.sifr.app.data.SifrProgress
+import com.sifr.app.data.SifrSettings
 import com.sifr.app.ui.lessons.DigitLesson
 import com.sifr.app.ui.lessons.digitLessons
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -27,14 +31,25 @@ data class RecitationUiState(
         get() = digits[currentIndex]
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class RecitationViewModel(application: Application) : AndroidViewModel(application) {
     private val store = SifrProgress.get(application)
+    private val settingsStore = SifrSettings.get(application)
+    private var activeProfile = "Lina"
+
+    init {
+        viewModelScope.launch {
+            settingsStore.settings.collect { activeProfile = it.activeProfile }
+        }
+    }
 
     private val _uiState = MutableStateFlow(RecitationUiState(digits = buildSession()))
     val uiState: StateFlow<RecitationUiState> = _uiState.asStateFlow()
 
-    val progress: StateFlow<ActivityProgress> = store.progress
-        .map { it.recitation }
+    val progress: StateFlow<ActivityProgress> = settingsStore.settings
+        .map { it.activeProfile }
+        .distinctUntilChanged()
+        .flatMapLatest { profile -> store.progress(profile).map { it.recitation } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActivityProgress())
 
     fun onRepeated() {
@@ -43,7 +58,7 @@ class RecitationViewModel(application: Application) : AndroidViewModel(applicati
         val nextCount = state.repeatedCount + 1
         if (state.currentIndex == state.digits.lastIndex) {
             _uiState.value = state.copy(repeatedCount = nextCount, finished = true)
-            viewModelScope.launch { store.recordRecitation(nextCount) }
+            viewModelScope.launch { store.recordRecitation(activeProfile, nextCount) }
         } else {
             _uiState.value = state.copy(
                 currentIndex = state.currentIndex + 1,

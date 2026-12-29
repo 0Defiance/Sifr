@@ -36,6 +36,8 @@ import com.sifr.app.R
 import com.sifr.app.data.DigitModel
 
 private val GOAL_OPTIONS = listOf(5, 10, 15, 20)
+private val TEXT_SCALE_OPTIONS = listOf(1f, 1.15f, 1.3f)
+private val SPEECH_RATE_OPTIONS = listOf(0.7f, 0.85f, 1.1f)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -123,6 +125,63 @@ fun SettingsScreen(
                             checked = settings.showTransliteration,
                             onCheckedChange = viewModel::setShowTransliteration,
                         )
+                    }
+                }
+            }
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_text_size_title),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_text_size_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        TEXT_SCALE_OPTIONS.forEach { scale ->
+                            val selected = kotlin.math.abs(settings.textScale - scale) < 0.01f
+                            val label: @Composable () -> Unit = {
+                                Text(
+                                    text = stringResource(
+                                        R.string.settings_text_size_option_format,
+                                        (scale * 100).toInt(),
+                                    ),
+                                )
+                            }
+                            if (selected) {
+                                Button(
+                                    onClick = { viewModel.setTextScale(scale) },
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    label()
+                                }
+                            } else {
+                                OutlinedButton(
+                                    onClick = { viewModel.setTextScale(scale) },
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    label()
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -278,6 +337,46 @@ fun SettingsScreen(
                         checked = settings.voiceEnabled,
                         onCheckedChange = viewModel::setVoiceEnabled,
                     )
+                    Text(
+                        text = stringResource(R.string.settings_speech_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_speech_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        SPEECH_RATE_OPTIONS.forEachIndexed { index, rate ->
+                            val selected = kotlin.math.abs(settings.speechRate - rate) < 0.01f
+                            val labelRes = when (index) {
+                                0 -> R.string.settings_speech_slow
+                                1 -> R.string.settings_speech_normal
+                                else -> R.string.settings_speech_fast
+                            }
+                            val label: @Composable () -> Unit = {
+                                Text(text = stringResource(labelRes))
+                            }
+                            if (selected) {
+                                Button(
+                                    onClick = { viewModel.setSpeechRate(rate) },
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    label()
+                                }
+                            } else {
+                                OutlinedButton(
+                                    onClick = { viewModel.setSpeechRate(rate) },
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    label()
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

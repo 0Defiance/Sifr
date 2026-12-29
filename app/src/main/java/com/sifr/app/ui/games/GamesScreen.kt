@@ -37,12 +37,20 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sifr.app.R
 
 const val STAR_COUNT_GAME_ROUTE = "jeu_compter"
+const val NUMBER_QUIZ_GAME_ROUTE = "jeu_reconnaitre"
+const val CALC_GAME_ROUTE = "jeu_calcul"
+const val MISSING_GAME_ROUTE = "jeu_manque"
+const val ORDER_GAME_ROUTE = "jeu_ranger"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GamesScreen(
     onBack: () -> Unit,
     onStarCountClick: () -> Unit,
+    onNumberQuizClick: () -> Unit,
+    onCalcClick: () -> Unit,
+    onMissingClick: () -> Unit,
+    onOrderClick: () -> Unit,
     viewModel: GamesViewModel = viewModel(),
 ) {
     val progress by viewModel.progress.collectAsState()
@@ -140,19 +148,64 @@ fun GamesScreen(
                     }
                 }
             }
-            Card(
+            GameCard(
+                title = stringResource(R.string.game_number_quiz_title),
+                description = stringResource(R.string.game_number_quiz_description),
+                onPlay = onNumberQuizClick,
+            )
+            GameCard(
+                title = stringResource(R.string.game_calc_title),
+                description = stringResource(R.string.game_calc_description),
+                onPlay = onCalcClick,
+            )
+            GameCard(
+                title = stringResource(R.string.game_missing_title),
+                description = stringResource(R.string.game_missing_description),
+                onPlay = onMissingClick,
+            )
+            GameCard(
+                title = stringResource(R.string.game_order_title),
+                description = stringResource(R.string.game_order_description),
+                onPlay = onOrderClick,
+            )
+        }
+    }
+}
+
+@Composable
+private fun GameCard(
+    title: String,
+    description: String,
+    onPlay: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Button(
+                onClick = onPlay,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                ),
             ) {
-                Text(
-                    text = stringResource(R.string.games_coming_soon),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(20.dp),
-                )
+                Text(text = stringResource(R.string.game_play))
             }
         }
     }
