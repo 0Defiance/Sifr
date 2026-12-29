@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import traceback
 import zipfile
 
@@ -20,6 +21,7 @@ REPORT = os.path.join(ROOT, "AUDIO_EXTRACTION_REPORT.md")
 WORK = "/tmp/asc"
 ZIP = os.path.join(WORK, "arabic-speech-corpus.zip")
 URL = "https://en.arabicspeechcorpus.com/arabic-speech-corpus.zip"
+EXPECTED = 1192302846
 
 TARGETS = [
     ("plus", "ar_vocab_16.wav", "زائد"),
@@ -188,18 +190,46 @@ def install(choices):
         f.write(credits)
 
 
+def download_archive():
+    size = os.path.getsize(ZIP) if os.path.isfile(ZIP) else 0
+    if size >= EXPECTED:
+        log("Archive deja telechargee :", size, "octets")
+        return
+    for attempt in range(1, 41):
+        size = os.path.getsize(ZIP) if os.path.isfile(ZIP) else 0
+        if size >= EXPECTED:
+            break
+        if size == 0 and os.path.isfile(ZIP):
+            os.remove(ZIP)
+        log("Telechargement (essai {}) : {} octets deja la".format(attempt, size))
+        rc = subprocess.run([
+            "curl", "-L", "-C", "-", "--connect-timeout", "30", "--max-time", "600",
+            "--speed-limit", "20000", "--speed-time", "30", "-o", ZIP, URL,
+        ]).returncode
+        new_size = os.path.getsize(ZIP) if os.path.isfile(ZIP) else 0
+        log("  code curl", rc, "| taille", new_size, "octets /", EXPECTED)
+        if new_size >= EXPECTED or (rc == 0 and new_size > 500000000):
+            break
+        if new_size <= size and os.path.isfile(ZIP):
+            log("  pas de progression : on repart de zero")
+            os.remove(ZIP)
+        time.sleep(3)
+    size = os.path.getsize(ZIP) if os.path.isfile(ZIP) else 0
+    if size < 500000000:
+        raise RuntimeError("Telechargement incomplet : {} octets".format(size))
+    log("Archive :", size, "octets")
+
+
 def run():
     os.makedirs(WORK, exist_ok=True)
     installed = 0
     try:
-        if not os.path.isfile(ZIP) or os.path.getsize(ZIP) < 1000000:
-            log("Telechargement :", URL)
-            subprocess.run(["curl", "-L", "--retry", "3", "--max-time", "1800", "-o", ZIP, URL], check=True)
-        log("Archive :", os.path.getsize(ZIP), "octets")
+        download_archive()
         extract_dir = os.path.join(WORK, "x")
-        if not os.path.isdir(extract_dir):
-            os.makedirs(extract_dir)
+        if not os.path.isdir(extract_dir) or not os.listdir(extract_dir):
+            os.makedirs(extract_dir, exist_ok=True)
             with zipfile.ZipFile(ZIP) as zf:
+                log("Fichiers dans l'archive :", len(zf.namelist()))
                 zf.extractall(extract_dir)
             log("Archive extraite.")
         wavs = {}
