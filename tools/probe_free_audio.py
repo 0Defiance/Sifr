@@ -12,9 +12,9 @@ def add(s):
     print(s, flush=True)
     OUT.append(s)
 
-def get(url):
+def get(url, timeout=30):
     req = urllib.request.Request(url, headers={"User-Agent": "SifrAudioResearch/1.0 (github actions)"})
-    with urllib.request.urlopen(req, timeout=30) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode("utf-8", "replace")
 
 WORDS = ["زائد", "ناقص", "يساوي"]
@@ -50,29 +50,48 @@ for w in WORDS:
         add("- %s : erreur %s" % (w, e))
 add("")
 
-add("## 3. Hugging Face - datasets arabe")
-try:
-    d = json.loads(get("https://huggingface.co/api/datasets?search=arabic&limit=200"))
-    keys = ("word", "speech", "audio", "voice", "pronunc", "lexicon", "isolated", "digits", "letter")
-    names = [x.get("id", "") for x in d if any(k in x.get("id", "").lower() for k in keys)]
-    for n in names:
-        add("- %s" % n)
-except Exception as e:
-    add("erreur %s" % e)
-add("")
-
-add("## 4. OpenSLR 33 - Arabic Speech Corpus")
-try:
-    page = get("https://www.openslr.org/33/")
-    txt = re.sub(r"<[^>]+>", " ", htmlmod.unescape(page))
-    txt = re.sub(r"\s+", " ", txt).strip()
-    add(txt[:2500])
-    links = re.findall(r'href="([^"]+)"', page)
+add("## 3. Hugging Face - recherche profonde des 3 mots")
+CANDS = [
+    "mohamedabdullah/Arabic-unique-words",
+    "halabi2016/arabic_speech_corpus",
+    "abdosah/arabic_speech_massive",
+    "arbml/arabic_stop_words",
+    "oddadmix/arabic-audio-collection-mostafa-mahmoud",
+    "Salam1429/common_voice_Arabic_12.0_Augmented",
+    "ayoubkiourouane/Arabic_common_voice_11_0",
+    "abuelkhair-corpus/arabic_billion_words",
+]
+for ds in CANDS:
+    add("### %s" % ds)
+    try:
+        d = json.loads(get("https://huggingface.co/api/datasets/%s" % ds, timeout=20))
+        card = d.get("cardData") or {}
+        add("licence : %s" % card.get("license"))
+        add("tags : %s" % d.get("tags"))
+        sib = [s.get("rfilename", "") for s in d.get("siblings", [])]
+        add("fichiers (%d) : %s" % (len(sib), "; ".join(sib[:60])))
+    except Exception as e:
+        add("info erreur %s" % e)
+    try:
+        s = json.loads(get("https://datasets-server.huggingface.co/splits?dataset=%s" % ds, timeout=20))
+        splits = s.get("splits", [])[:3]
+        for sp in splits:
+            cfg = sp.get("config")
+            spl = sp.get("split")
+            for w in WORDS:
+                try:
+                    url = ("https://datasets-server.huggingface.co/search?dataset=%s&config=%s&split=%s"
+                           "&query=%s&offset=0&length=2") % (ds, urllib.parse.quote(cfg), urllib.parse.quote(spl), urllib.parse.quote(w))
+                    r = json.loads(get(url, timeout=25))
+                    rows = r.get("rows", [])
+                    add("recherche %s [%s/%s] : %d resultat(s)" % (w, cfg, spl, len(rows)))
+                    for row in rows:
+                        add("  " + json.dumps(row.get("row", {}), ensure_ascii=False)[:400])
+                except Exception as e:
+                    add("recherche %s [%s/%s] : erreur %s" % (w, cfg, spl, str(e)[:120]))
+    except Exception as e:
+        add("splits erreur %s" % str(e)[:160])
     add("")
-    add("Liens : " + ", ".join(l for l in links if ".zip" in l or ".tar" in l or "tgz" in l))
-except Exception as e:
-    add("erreur %s" % e)
-add("")
 
 open("AUDIO_SOURCES_REPORT.md", "w", encoding="utf-8").write("\n".join(OUT) + "\n")
 print("Rapport ecrit")
