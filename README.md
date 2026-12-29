@@ -27,6 +27,7 @@ app/src/main/java/com/sifr/app/
     ├── games/           # écran Jeux et jeu Compter les étoiles
     ├── home/            # état, ViewModel et écran d'accueil
     ├── lessons/         # écran Leçons (chiffres 0 à 9)
+    ├── progress/        # écran Progression (résultats enregistrés)
     ├── recitation/      # mode récitation (écoute, enregistrement, score)
     ├── revision/        # quiz de révision (ViewModel et écran)
     ├── sections/        # écrans en attente
@@ -49,4 +50,5 @@ L'APK est généré dans `app/build/outputs/apk/debug/app-debug.apk`.
 - Écran Récitation : sessions de 5 chiffres, écoute par la voix du téléphone (TTS arabe, avec message si la voix manque), enregistrement micro et réécoute, note de fin de session.
 - Écran Jeux : jeu « Compter les étoiles » (5 manches, 4 réponses avec les deux écritures, retour immédiat et score), les autres jeux arrivent plus tard.
 - Progression locale (DataStore) : dernier score, meilleur score et nombre de parties pour Révision, Récitation et Compter les étoiles ; affichés dans les écrans et conservés après la fermeture de l'application.
-- Écrans en attente : Profils, Progression, Réglages.
+- Écran Progression : meilleur score, dernier score et nombre de parties pour Révision, Récitation et Compter les étoiles.
+- Écrans en attente : Profils, Réglages.

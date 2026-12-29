@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+const val RECITATION_SESSION_SIZE = 5
+
 data class RecitationUiState(
     val digits: List<DigitLesson> = emptyList(),
     val currentIndex: Int = 0,
@@ -55,8 +57,6 @@ class RecitationViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     private companion object {
-        const val SESSION_SIZE = 5
-
-        fun buildSession(): List<DigitLesson> = digitLessons.shuffled().take(SESSION_SIZE)
+        fun buildSession(): List<DigitLesson> = digitLessons.shuffled().take(RECITATION_SESSION_SIZE)
     }
 }

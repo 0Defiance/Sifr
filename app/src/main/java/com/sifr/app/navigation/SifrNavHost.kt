@@ -12,6 +12,7 @@ import com.sifr.app.ui.games.StarCountScreen
 import com.sifr.app.ui.home.HomeScreen
 import com.sifr.app.ui.home.HomeViewModel
 import com.sifr.app.ui.lessons.LessonsScreen
+import com.sifr.app.ui.progress.ProgressScreen
 import com.sifr.app.ui.recitation.RecitationScreen
 import com.sifr.app.ui.revision.RevisionScreen
 import com.sifr.app.ui.sections.SectionPlaceholderScreen
@@ -59,11 +60,7 @@ fun SifrNavHost() {
             StarCountScreen(onBack = { navController.popBackStack() })
         }
         composable(SifrDestination.Progress.route) {
-            SectionPlaceholderScreen(
-                title = SifrDestination.Progress.labelRes,
-                messageRes = R.string.placeholder_progress,
-                onBack = { navController.popBackStack() },
-            )
+            ProgressScreen(onBack = { navController.popBackStack() })
         }
         composable(SifrDestination.Settings.route) {
             SectionPlaceholderScreen(
