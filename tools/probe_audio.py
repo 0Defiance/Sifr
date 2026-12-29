@@ -1,56 +1,62 @@
 #!/usr/bin/env python3
-"""Diagnostic v4 : categories Commons et API Lingua Libre."""
+"""Diagnostic v5 : variantes des mots manquants et autres sources."""
 import json
 import urllib.parse
 import urllib.request
 
 UA = {"User-Agent": "SifrAudioScript/1.0 (https://github.com/0Defiance/Sifr)"}
-WORDS = ["زائد", "ناقص", "يساوي"]
+MISSING = ["زائد", "ناقص", "يساوي", "يساوى", "زايد", "ناقصه", "يساوى"]
 lines = []
 
 
-def get(url, params, raw=False):
+def get_json(url, params):
     full = url + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(full, headers=UA)
-    with urllib.request.urlopen(req, timeout=25) as r:
-        body = r.read().decode("utf-8", "replace")
-        return body if raw else json.loads(body)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode("utf-8", "replace"))
 
 
 api = "https://commons.wikimedia.org/w/api.php"
-try:
-    d = get(api, {"action": "query", "list": "allcategories", "acprefix": "Lingua Libre pronunciation", "aclimit": 20, "format": "json"})
-    lines.append("categories LL: " + repr([c["*"].encode("unicode_escape").decode() for c in d.get("query", {}).get("allcategories", [])][:10]))
-    cats = [c["*"] for c in d.get("query", {}).get("allcategories", [])]
-    lines.append("raw count %d" % len(cats))
-except Exception as e:
-    lines.append("ERR allcategories %r" % e)
-    cats = []
+titles = []
+cont = {}
+while True:
+    p = {"action": "query", "list": "categorymembers", "cmtitle": "Category:Lingua Libre pronunciation-ara",
+         "cmtype": "file", "cmlimit": 500, "format": "json"}
+    p.update(cont)
+    d = get_json(api, p)
+    titles += [m["title"] for m in d.get("query", {}).get("categorymembers", [])]
+    if "continue" in d:
+        cont = d["continue"]
+    else:
+        break
+lines.append("total: %d" % len(titles))
+for w in MISSING:
+    hits = [t for t in titles if w in t]
+    lines.append("contient %s : %s" % (w, hits[:8]))
 
-for t in ["Category:Lingua Libre pronunciation-ara", "Category:Arabic pronunciation", "Category:Arabic words with audio"]:
+# Wiktionnaire arabe
+for w in ["زائد", "ناقص", "يساوي", "يساوى"]:
+    for ext in (".ogg", ".wav", ".oga", ".mp3"):
+        try:
+            d = get_json("https://ar.wiktionary.org/w/api.php", {
+                "action": "query", "titles": "File:Ar-%s%s" % (w, ext), "prop": "imageinfo", "format": "json"})
+            for pg in d.get("query", {}).get("pages", {}).values():
+                if "imageinfo" in pg:
+                    lines.append("WIKT TROUVE %s" % pg["title"])
+        except Exception as e:
+            lines.append("wikt err %r" % e)
+            break
+
+# Hugging Face : jeux de donnees de mots arabes isoles
+for q in ["arabic isolated words", "arabic words audio", "arabic speech commands", "arabic keyword spotting"]:
     try:
-        d = get(api, {"action": "query", "titles": t, "prop": "categoryinfo", "format": "json"})
-        p = next(iter(d["query"]["pages"].values()))
-        lines.append("cat %s existe=%s info=%s" % (t, "missing" not in p, p.get("categoryinfo")))
+        req = urllib.request.Request("https://huggingface.co/api/datasets?search=" + urllib.parse.quote(q) + "&limit=10", headers=UA)
+        with urllib.request.urlopen(req, timeout=20) as r:
+            ds = [x["id"] for x in json.loads(r.read().decode())]
+        lines.append("HF %s -> %s" % (q, ds[:10]))
     except Exception as e:
-        lines.append("ERR cat %s %r" % (t, e))
+        lines.append("HF %s ERR %r" % (q, e))
 
-for base in ["https://api.lingualibre.org/", "https://lingualibre.org/w/api.php", "https://lingualibre.org/api/"]:
-    try:
-        b = get(base, {"action": "query", "list": "search", "srsearch": "test", "format": "json"}, raw=True)
-        lines.append("URL %s -> %s" % (base, b[:160].replace("\n", " ")))
-    except Exception as e:
-        lines.append("URL %s ERR %r" % (base, e))
-
-# Recherche Commons dans toutes les langues, sans filtre audio, pour voir si les mots existent
-for w in WORDS:
-    try:
-        d = get(api, {"action": "query", "list": "search", "srnamespace": 6, "srlimit": 8, "srsearch": w, "format": "json"})
-        lines.append("rech %s -> %s" % (w, [x["title"] for x in d.get("query", {}).get("search", [])]))
-    except Exception as e:
-        lines.append("ERR rech %s %r" % (w, e))
-
-lines.append("")
 lines.append("Python OK")
 with open("AUDIO_REPORT.md", "w", encoding="utf-8") as f:
     f.write("# Rapport audio\n\n" + "\n".join(lines) + "\n")
