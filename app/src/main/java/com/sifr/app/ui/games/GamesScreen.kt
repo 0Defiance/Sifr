@@ -41,6 +41,11 @@ const val NUMBER_QUIZ_GAME_ROUTE = "jeu_reconnaitre"
 const val CALC_GAME_ROUTE = "jeu_calcul"
 const val MISSING_GAME_ROUTE = "jeu_manque"
 const val ORDER_GAME_ROUTE = "jeu_ranger"
+const val MATCH_GAME_ROUTE = "jeu_associer"
+const val TRACE_GAME_ROUTE = "jeu_tracer"
+const val LISTEN_CHOOSE_GAME_ROUTE = "jeu_ecouter_choisir"
+const val LISTEN_WRITE_GAME_ROUTE = "jeu_ecouter_ecrire"
+const val DAILY_GAME_ROUTE = "jeu_quotidien"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,6 +56,11 @@ fun GamesScreen(
     onCalcClick: () -> Unit,
     onMissingClick: () -> Unit,
     onOrderClick: () -> Unit,
+    onMatchClick: () -> Unit,
+    onTraceClick: () -> Unit,
+    onListenChooseClick: () -> Unit,
+    onListenWriteClick: () -> Unit,
+    onDailyClick: () -> Unit,
     viewModel: GamesViewModel = viewModel(),
 ) {
     val progress by viewModel.progress.collectAsState()
@@ -167,6 +177,31 @@ fun GamesScreen(
                 title = stringResource(R.string.game_order_title),
                 description = stringResource(R.string.game_order_description),
                 onPlay = onOrderClick,
+            )
+            GameCard(
+                title = stringResource(R.string.game_match_title),
+                description = stringResource(R.string.game_match_description),
+                onPlay = onMatchClick,
+            )
+            GameCard(
+                title = stringResource(R.string.game_trace_title),
+                description = stringResource(R.string.game_trace_description),
+                onPlay = onTraceClick,
+            )
+            GameCard(
+                title = stringResource(R.string.game_listen_choose_title),
+                description = stringResource(R.string.game_listen_choose_description),
+                onPlay = onListenChooseClick,
+            )
+            GameCard(
+                title = stringResource(R.string.game_listen_write_title),
+                description = stringResource(R.string.game_listen_write_description),
+                onPlay = onListenWriteClick,
+            )
+            GameCard(
+                title = stringResource(R.string.game_daily_title),
+                description = stringResource(R.string.game_daily_description),
+                onPlay = onDailyClick,
             )
         }
     }

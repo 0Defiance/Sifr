@@ -31,9 +31,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sifr.app.R
 import com.sifr.app.ui.games.CHOICE_ROUNDS
+import com.sifr.app.ui.games.DAILY_ROUNDS
+import com.sifr.app.ui.games.LISTEN_ROUNDS
+import com.sifr.app.ui.games.MATCH_ROUNDS
 import com.sifr.app.ui.games.NUMBER_QUIZ_ROUNDS
 import com.sifr.app.ui.games.ORDER_ROUNDS
 import com.sifr.app.ui.games.STAR_COUNT_ROUNDS
+import com.sifr.app.ui.games.TRACE_ROUNDS
 import com.sifr.app.ui.lessons.digitLessons
 import com.sifr.app.ui.recitation.RECITATION_SESSION_SIZE
 
@@ -216,6 +220,101 @@ fun ProgressScreen(
                 ),
                 fraction = progress.order.bestScore.toFloat() / ORDER_ROUNDS,
                 hasSession = progress.order.sessions > 0,
+            )
+            ProgressCard(
+                title = stringResource(R.string.game_match_title),
+                bestText = stringResource(
+                    R.string.progress_best_score_format,
+                    progress.match.bestScore,
+                    MATCH_ROUNDS,
+                ),
+                lastText = stringResource(
+                    R.string.progress_last_score_format,
+                    progress.match.lastScore,
+                    MATCH_ROUNDS,
+                ),
+                sessionsText = stringResource(
+                    R.string.progress_sessions_format,
+                    progress.match.sessions,
+                ),
+                fraction = progress.match.bestScore.toFloat() / MATCH_ROUNDS,
+                hasSession = progress.match.sessions > 0,
+            )
+            ProgressCard(
+                title = stringResource(R.string.game_trace_title),
+                bestText = stringResource(
+                    R.string.progress_best_score_format,
+                    progress.trace.bestScore,
+                    TRACE_ROUNDS,
+                ),
+                lastText = stringResource(
+                    R.string.progress_last_score_format,
+                    progress.trace.lastScore,
+                    TRACE_ROUNDS,
+                ),
+                sessionsText = stringResource(
+                    R.string.progress_sessions_format,
+                    progress.trace.sessions,
+                ),
+                fraction = progress.trace.bestScore.toFloat() / TRACE_ROUNDS,
+                hasSession = progress.trace.sessions > 0,
+            )
+            ProgressCard(
+                title = stringResource(R.string.game_listen_choose_title),
+                bestText = stringResource(
+                    R.string.progress_best_score_format,
+                    progress.listenChoose.bestScore,
+                    LISTEN_ROUNDS,
+                ),
+                lastText = stringResource(
+                    R.string.progress_last_score_format,
+                    progress.listenChoose.lastScore,
+                    LISTEN_ROUNDS,
+                ),
+                sessionsText = stringResource(
+                    R.string.progress_sessions_format,
+                    progress.listenChoose.sessions,
+                ),
+                fraction = progress.listenChoose.bestScore.toFloat() / LISTEN_ROUNDS,
+                hasSession = progress.listenChoose.sessions > 0,
+            )
+            ProgressCard(
+                title = stringResource(R.string.game_listen_write_title),
+                bestText = stringResource(
+                    R.string.progress_best_score_format,
+                    progress.listenWrite.bestScore,
+                    LISTEN_ROUNDS,
+                ),
+                lastText = stringResource(
+                    R.string.progress_last_score_format,
+                    progress.listenWrite.lastScore,
+                    LISTEN_ROUNDS,
+                ),
+                sessionsText = stringResource(
+                    R.string.progress_sessions_format,
+                    progress.listenWrite.sessions,
+                ),
+                fraction = progress.listenWrite.bestScore.toFloat() / LISTEN_ROUNDS,
+                hasSession = progress.listenWrite.sessions > 0,
+            )
+            ProgressCard(
+                title = stringResource(R.string.game_daily_title),
+                bestText = stringResource(
+                    R.string.progress_best_score_format,
+                    progress.daily.bestScore,
+                    DAILY_ROUNDS,
+                ),
+                lastText = stringResource(
+                    R.string.progress_last_score_format,
+                    progress.daily.lastScore,
+                    DAILY_ROUNDS,
+                ),
+                sessionsText = stringResource(
+                    R.string.progress_sessions_format,
+                    progress.daily.sessions,
+                ),
+                fraction = progress.daily.bestScore.toFloat() / DAILY_ROUNDS,
+                hasSession = progress.daily.sessions > 0,
             )
         }
     }

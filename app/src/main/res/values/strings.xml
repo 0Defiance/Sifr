@@ -106,6 +106,44 @@
     <string name="game_score_good">Très bien !</string>
     <string name="game_score_retry">Continue à t\'entraîner.</string>
     <string name="game_restart">Rejouer</string>
+    <string name="game_level_prompt">Choisis un niveau</string>
+    <string name="level_easy">Facile</string>
+    <string name="level_medium">Moyen</string>
+    <string name="level_hard">Difficile</string>
+
+    <string name="game_match_title">Associer</string>
+    <string name="game_match_description">Relie les deux cartes qui montrent le même nombre : chiffre oriental, chiffre occidental, nom arabe ou prononciation.</string>
+    <string name="game_match_prompt">Trouve les paires du même nombre.</string>
+    <string name="game_match_round_done">Toutes les paires sont trouvées !</string>
+
+    <string name="game_trace_title">Tracer les chiffres</string>
+    <string name="game_trace_description">Dessine le chiffre avec ton doigt sur le modèle.</string>
+    <string name="game_trace_prompt">Trace le chiffre %1$s</string>
+    <string name="game_trace_clear">Effacer</string>
+    <string name="game_trace_check">Vérifier</string>
+    <string name="game_trace_correct">Bravo ! Tu as tracé le chiffre %1$s.</string>
+    <string name="game_trace_wrong">Le tracé ne suit pas encore le modèle. Efface et réessaie.</string>
+
+    <string name="game_listen_choose_title">Écouter et choisir</string>
+    <string name="game_listen_choose_description">Écoute le nombre et choisis le bon chiffre.</string>
+    <string name="game_listen_choose_prompt">Écoute le nombre, puis choisis-le.</string>
+    <string name="game_listen_repeat">Écouter le nombre</string>
+    <string name="game_listen_correct">Bravo ! C\'était le nombre %1$s.</string>
+    <string name="game_listen_wrong">Non. C\'était le nombre %1$s.</string>
+
+    <string name="game_listen_write_title">Écouter et écrire</string>
+    <string name="game_listen_write_description">Écoute le nombre et compose-le avec le clavier.</string>
+    <string name="game_listen_write_prompt">Écoute le nombre, puis écris-le.</string>
+    <string name="game_listen_write_validate">Valider</string>
+
+    <string name="game_daily_title">Jeux du quotidien</string>
+    <string name="game_daily_description">Lis l\'heure, une date, une somme d\'argent ou une température.</string>
+    <string name="game_daily_prompt_clock">Quelle heure est-il ?</string>
+    <string name="game_daily_prompt_date">Quel mois est-ce ?</string>
+    <string name="game_daily_prompt_money">Combien d\'argent y a-t-il ?</string>
+    <string name="game_daily_prompt_temperature">Lis la température.</string>
+    <string name="game_daily_correct">Bravo ! La réponse est %1$s.</string>
+    <string name="game_daily_wrong">Non. La réponse est %1$s.</string>
 
     <string name="progress_best_score_format">Meilleur score : %1$d / %2$d</string>
     <string name="progress_best_note_format">Meilleure note : %1$d / %2$d</string>

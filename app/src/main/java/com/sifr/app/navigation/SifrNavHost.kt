@@ -8,14 +8,24 @@ import androidx.navigation.compose.rememberNavController
 import com.sifr.app.ui.games.CALC_GAME_ROUTE
 import com.sifr.app.ui.games.ChoiceGameMode
 import com.sifr.app.ui.games.ChoiceGameScreen
+import com.sifr.app.ui.games.DAILY_GAME_ROUTE
+import com.sifr.app.ui.games.DailyGameScreen
 import com.sifr.app.ui.games.GamesScreen
+import com.sifr.app.ui.games.LISTEN_CHOOSE_GAME_ROUTE
+import com.sifr.app.ui.games.LISTEN_WRITE_GAME_ROUTE
+import com.sifr.app.ui.games.ListenChooseScreen
+import com.sifr.app.ui.games.ListenWriteScreen
+import com.sifr.app.ui.games.MATCH_GAME_ROUTE
 import com.sifr.app.ui.games.MISSING_GAME_ROUTE
+import com.sifr.app.ui.games.MatchGameScreen
 import com.sifr.app.ui.games.NUMBER_QUIZ_GAME_ROUTE
 import com.sifr.app.ui.games.NumberQuizScreen
 import com.sifr.app.ui.games.ORDER_GAME_ROUTE
 import com.sifr.app.ui.games.OrderNumbersScreen
 import com.sifr.app.ui.games.STAR_COUNT_GAME_ROUTE
 import com.sifr.app.ui.games.StarCountScreen
+import com.sifr.app.ui.games.TRACE_GAME_ROUTE
+import com.sifr.app.ui.games.TraceGameScreen
 import com.sifr.app.ui.home.HomeScreen
 import com.sifr.app.ui.home.HomeViewModel
 import com.sifr.app.ui.lessons.LessonsScreen
@@ -62,6 +72,11 @@ fun SifrNavHost() {
                 onCalcClick = { navController.navigate(CALC_GAME_ROUTE) },
                 onMissingClick = { navController.navigate(MISSING_GAME_ROUTE) },
                 onOrderClick = { navController.navigate(ORDER_GAME_ROUTE) },
+                onMatchClick = { navController.navigate(MATCH_GAME_ROUTE) },
+                onTraceClick = { navController.navigate(TRACE_GAME_ROUTE) },
+                onListenChooseClick = { navController.navigate(LISTEN_CHOOSE_GAME_ROUTE) },
+                onListenWriteClick = { navController.navigate(LISTEN_WRITE_GAME_ROUTE) },
+                onDailyClick = { navController.navigate(DAILY_GAME_ROUTE) },
             )
         }
         composable(STAR_COUNT_GAME_ROUTE) {
@@ -84,6 +99,21 @@ fun SifrNavHost() {
         }
         composable(ORDER_GAME_ROUTE) {
             OrderNumbersScreen(onBack = { navController.popBackStack() })
+        }
+        composable(MATCH_GAME_ROUTE) {
+            MatchGameScreen(onBack = { navController.popBackStack() })
+        }
+        composable(TRACE_GAME_ROUTE) {
+            TraceGameScreen(onBack = { navController.popBackStack() })
+        }
+        composable(LISTEN_CHOOSE_GAME_ROUTE) {
+            ListenChooseScreen(onBack = { navController.popBackStack() })
+        }
+        composable(LISTEN_WRITE_GAME_ROUTE) {
+            ListenWriteScreen(onBack = { navController.popBackStack() })
+        }
+        composable(DAILY_GAME_ROUTE) {
+            DailyGameScreen(onBack = { navController.popBackStack() })
         }
         composable(SifrDestination.Progress.route) {
             ProgressScreen(onBack = { navController.popBackStack() })

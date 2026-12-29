@@ -45,13 +45,13 @@ L'APK est généré dans `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## État actuel
 
-- Version `0.2.0` (versionCode 2) : structure Kotlin + Jetpack Compose, thème clair/sombre, navigation et écran d'accueil.
+- Version `0.3.0` (versionCode 3) : structure Kotlin + Jetpack Compose, thème clair/sombre, navigation et écran d'accueil.
 - Générateur de noms arabes (`data/ArabicNumbers.kt`) : nom arabe (masculin et féminin) et translittération pour 0 à 1 000 000 000, avec les chiffres orientaux.
 - Écran Leçons : parcours de 14 modules (chiffres, dizaines, centaines, comparaison, suites, pairs et impairs, calculs, fractions, heure, date, monnaie et mesures). Chaque module s'ouvre quand le précédent est terminé ; la progression est enregistrée par profil.
 - Écran Leçons : les nombres des modules sont générés par le module de noms arabes.
 - Écran Révision : quiz de 10 questions sur les chiffres (forme orientale ou occidentale), 4 réponses possibles, retour immédiat et score final.
 - Écran Récitation : sessions de 5 chiffres, écoute par la voix du téléphone (TTS arabe, avec message si la voix manque), enregistrement micro et réécoute, note de fin de session.
-- Écran Jeux : 5 jeux — « Compter les étoiles », « Reconnaître le nombre » (nom arabe à lire), « Calcul rapide » (+, −, ×), « Qu'est-ce qui manque ? » (suites) et « Ranger les nombres » (du plus petit au plus grand). Scores enregistrés par profil.
+- Écran Jeux : 10 jeux — « Compter les étoiles », « Reconnaître le nombre » (nom arabe à lire), « Calcul rapide » (+, −, ×), « Qu'est-ce qui manque ? » (suites), « Ranger les nombres » (du plus petit au plus grand), « Associer » (paires : chiffre oriental, chiffre occidental, nom arabe, prononciation), « Tracer les chiffres » (au doigt avec vérification du tracé), « Écouter et choisir », « Écouter et écrire » (clavier arabe ou occidental) et « Jeux du quotidien » (heure, date, somme d'argent, température). Les nouveaux jeux ont 3 niveaux (facile, moyen, difficile). Scores enregistrés par profil.
 - Sons hors ligne : chiffres 0 à 9 enregistrés par des locuteurs arabes natifs (`res/raw/ar_num_0.wav` à `ar_num_9.wav`), issus du jeu de données Apache 2.0 `mohnasgbr/spoken-arabic-digits` (voir `AUDIO_CREDITS.md`). Le lecteur (`ui/audio/SifrSpeaker.kt`) joue le son enregistré, puis se replie sur la voix arabe du téléphone s'il manque. Les consignes n'ont pas encore d'enregistrement validé : repli sur la voix du téléphone.
 - Récitation : écoute le chiffre enregistré hors ligne (repli sur la voix arabe du téléphone), vitesse de la voix réglable (lent, normal, rapide), bouton pour réessayer la voix arabe, message si le micro ne démarre pas.
 - Leçons : bouton « Écouter » sur les chiffres 0 à 9 (son hors ligne) et sur les consignes (voix du téléphone).
