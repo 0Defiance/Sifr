@@ -111,13 +111,18 @@ def main():
     os.makedirs(RAW, exist_ok=True)
     titles = all_category_files()
     credits = ["## Mots des operations (hors ligne)", ""]
+    report = ["# Rapport de telechargement", "", "Fichiers vus : %d" % len(titles), ""]
+    missing = []
     with tempfile.TemporaryDirectory() as tmp:
         for vid, word in WORDS:
             print("Recherche :", word)
             filename = find_audio(word, titles)
             if not filename:
                 print("ERREUR : aucun enregistrement trouve pour", word)
-                return 1
+                report.append("- %s : ABSENT" % word)
+                credits.append("- %s : non enregistre" % word)
+                missing.append(word)
+                continue
             print("  trouve :", filename)
             src = os.path.join(tmp, "src_" + vid)
             lic, artist = download(filename, src)
@@ -127,10 +132,16 @@ def main():
                 "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", out,
             ], check=True)
             credits.append("- %s : `%s` (%s)" % (word, filename, lic))
+            report.append("- %s : %s (%s)" % (word, filename, lic))
             print("  OK :", out)
     with open(os.path.join(ROOT, "AUDIO_CREDITS_WORDS.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(credits) + "\n")
+    with open(os.path.join(ROOT, "AUDIO_FETCH_REPORT.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(report) + "\n")
     print("Credits ecrits dans AUDIO_CREDITS_WORDS.md")
+    if missing:
+        print("Mots absents :", ", ".join(missing))
+        return 2
     if os.environ.get("SKIP_BUILD") == "1":
         return 0
     gradlew = os.path.join(ROOT, "gradlew")
