@@ -1,10 +1,20 @@
 package com.sifr.app.ui.games
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.sifr.app.data.ActivityProgress
+import com.sifr.app.data.SifrProgress
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlin.random.Random
+
+const val STAR_COUNT_ROUNDS = 5
 
 data class StarCountQuestion(
     val count: Int,
@@ -25,9 +35,15 @@ data class StarCountUiState(
         get() = selectedValue != null
 }
 
-class StarCountViewModel : ViewModel() {
+class StarCountViewModel(application: Application) : AndroidViewModel(application) {
+    private val store = SifrProgress.get(application)
+
     private val _uiState = MutableStateFlow(StarCountUiState(questions = buildQuestions()))
     val uiState: StateFlow<StarCountUiState> = _uiState.asStateFlow()
+
+    val progress: StateFlow<ActivityProgress> = store.progress
+        .map { it.starCount }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActivityProgress())
 
     fun selectAnswer(value: Int) {
         val state = _uiState.value
@@ -44,6 +60,8 @@ class StarCountViewModel : ViewModel() {
         if (!state.isAnswered || state.finished) return
         if (state.currentIndex == state.questions.lastIndex) {
             _uiState.value = state.copy(finished = true)
+            val score = state.score
+            viewModelScope.launch { store.recordStarCount(score) }
         } else {
             _uiState.value = state.copy(
                 currentIndex = state.currentIndex + 1,
@@ -57,12 +75,11 @@ class StarCountViewModel : ViewModel() {
     }
 
     private companion object {
-        const val ROUND_COUNT = 5
         const val MIN_STARS = 1
         const val MAX_STARS = 9
 
         fun buildQuestions(): List<StarCountQuestion> =
-            List(ROUND_COUNT) {
+            List(STAR_COUNT_ROUNDS) {
                 val count = Random.nextInt(MIN_STARS, MAX_STARS + 1)
                 val distractors = (0..MAX_STARS)
                     .filter { it != count }

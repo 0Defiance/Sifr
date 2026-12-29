@@ -79,6 +79,7 @@ fun RecitationScreen(
     viewModel: RecitationViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val progress by viewModel.progress.collectAsState()
     val context = LocalContext.current
 
     var ttsState by remember { mutableStateOf(TtsState.Loading) }
@@ -144,19 +145,36 @@ fun RecitationScreen(
             if (uiState.finished) {
                 RecitationScoreCard(
                     done = uiState.repeatedCount,
+                    bestNote = progress.bestScore,
+                    sessions = progress.sessions,
                     total = uiState.digits.size,
                     onRestart = viewModel::restart,
                 )
             } else {
                 val digit = uiState.currentDigit
-                Text(
-                    text = stringResource(
-                        R.string.recitation_counter_format,
-                        uiState.currentIndex + 1,
-                        uiState.digits.size,
-                    ),
-                    style = MaterialTheme.typography.titleMedium,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.recitation_counter_format,
+                            uiState.currentIndex + 1,
+                            uiState.digits.size,
+                        ),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.progress_best_note_format,
+                            progress.bestScore,
+                            uiState.digits.size,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
                 LinearProgressIndicator(
                     progress = { (uiState.currentIndex + 1).toFloat() / uiState.digits.size },
                     modifier = Modifier
@@ -487,6 +505,8 @@ private fun RecordingControls() {
 @Composable
 private fun RecitationScoreCard(
     done: Int,
+    bestNote: Int,
+    sessions: Int,
     total: Int,
     onRestart: () -> Unit,
 ) {
@@ -519,6 +539,16 @@ private fun RecitationScoreCard(
             Text(
                 text = stringResource(R.string.recitation_score_message),
                 style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.progress_best_note_format, bestNote, total),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.progress_recitation_sessions_format, sessions),
+                style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
             Button(

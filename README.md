@@ -21,6 +21,7 @@ Application Android pour apprendre les chiffres en arabe aux enfants (5–10 ans
 ```
 app/src/main/java/com/sifr/app/
 ├── MainActivity.kt
+├── data/                # sauvegarde locale (DataStore)
 ├── navigation/          # destinations et NavHost
 └── ui/
     ├── games/           # écran Jeux et jeu Compter les étoiles
@@ -47,4 +48,5 @@ L'APK est généré dans `app/build/outputs/apk/debug/app-debug.apk`.
 - Écran Révision : quiz de 10 questions sur les chiffres (forme orientale ou occidentale), 4 réponses possibles, retour immédiat et score final.
 - Écran Récitation : sessions de 5 chiffres, écoute par la voix du téléphone (TTS arabe, avec message si la voix manque), enregistrement micro et réécoute, note de fin de session.
 - Écran Jeux : jeu « Compter les étoiles » (5 manches, 4 réponses avec les deux écritures, retour immédiat et score), les autres jeux arrivent plus tard.
+- Progression locale (DataStore) : dernier score, meilleur score et nombre de parties pour Révision, Récitation et Compter les étoiles ; affichés dans les écrans et conservés après la fermeture de l'application.
 - Écrans en attente : Profils, Progression, Réglages.

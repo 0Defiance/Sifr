@@ -27,10 +27,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sifr.app.R
 
 const val STAR_COUNT_GAME_ROUTE = "jeu_compter"
@@ -40,7 +43,10 @@ const val STAR_COUNT_GAME_ROUTE = "jeu_compter"
 fun GamesScreen(
     onBack: () -> Unit,
     onStarCountClick: () -> Unit,
+    viewModel: GamesViewModel = viewModel(),
 ) {
+    val progress by viewModel.progress.collectAsState()
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -115,6 +121,17 @@ fun GamesScreen(
                         text = stringResource(R.string.game_star_count_description),
                         style = MaterialTheme.typography.bodyLarge,
                     )
+                    if (progress.sessions > 0) {
+                        Text(
+                            text = stringResource(
+                                R.string.progress_best_score_format,
+                                progress.bestScore,
+                                STAR_COUNT_ROUNDS,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                     Button(
                         onClick = onStarCountClick,
                         modifier = Modifier.fillMaxWidth(),

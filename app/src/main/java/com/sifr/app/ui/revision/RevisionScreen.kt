@@ -51,6 +51,7 @@ fun RevisionScreen(
     viewModel: RevisionViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val progress by viewModel.progress.collectAsState()
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -87,12 +88,15 @@ fun RevisionScreen(
             if (uiState.finished) {
                 ScoreCard(
                     score = uiState.score,
+                    bestScore = progress.bestScore,
+                    sessions = progress.sessions,
                     total = uiState.questions.size,
                     onRestart = viewModel::restart,
                 )
             } else {
                 QuizContent(
                     state = uiState,
+                    bestScore = progress.bestScore,
                     onSelect = viewModel::selectAnswer,
                     onNext = viewModel::nextQuestion,
                 )
@@ -104,6 +108,7 @@ fun RevisionScreen(
 @Composable
 private fun QuizContent(
     state: RevisionUiState,
+    bestScore: Int,
     onSelect: (Int) -> Unit,
     onNext: () -> Unit,
 ) {
@@ -130,6 +135,13 @@ private fun QuizContent(
         modifier = Modifier
             .fillMaxWidth()
             .height(8.dp),
+    )
+    Text(
+        text = stringResource(R.string.progress_best_score_format, bestScore, total),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.End,
+        modifier = Modifier.fillMaxWidth(),
     )
     QuestionCard(question = question)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -317,6 +329,8 @@ private fun FeedbackCard(
 @Composable
 private fun ScoreCard(
     score: Int,
+    bestScore: Int,
+    sessions: Int,
     total: Int,
     onRestart: () -> Unit,
 ) {
@@ -355,6 +369,16 @@ private fun ScoreCard(
             Text(
                 text = stringResource(messageRes),
                 style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.progress_best_score_format, bestScore, total),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.progress_quiz_sessions_format, sessions),
+                style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
             Button(

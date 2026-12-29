@@ -1,11 +1,19 @@
 package com.sifr.app.ui.recitation
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.sifr.app.data.ActivityProgress
+import com.sifr.app.data.SifrProgress
 import com.sifr.app.ui.lessons.DigitLesson
 import com.sifr.app.ui.lessons.digitLessons
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 data class RecitationUiState(
     val digits: List<DigitLesson> = emptyList(),
@@ -17,9 +25,15 @@ data class RecitationUiState(
         get() = digits[currentIndex]
 }
 
-class RecitationViewModel : ViewModel() {
+class RecitationViewModel(application: Application) : AndroidViewModel(application) {
+    private val store = SifrProgress.get(application)
+
     private val _uiState = MutableStateFlow(RecitationUiState(digits = buildSession()))
     val uiState: StateFlow<RecitationUiState> = _uiState.asStateFlow()
+
+    val progress: StateFlow<ActivityProgress> = store.progress
+        .map { it.recitation }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActivityProgress())
 
     fun onRepeated() {
         val state = _uiState.value
@@ -27,6 +41,7 @@ class RecitationViewModel : ViewModel() {
         val nextCount = state.repeatedCount + 1
         if (state.currentIndex == state.digits.lastIndex) {
             _uiState.value = state.copy(repeatedCount = nextCount, finished = true)
+            viewModelScope.launch { store.recordRecitation(nextCount) }
         } else {
             _uiState.value = state.copy(
                 currentIndex = state.currentIndex + 1,

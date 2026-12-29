@@ -52,6 +52,7 @@ fun StarCountScreen(
     viewModel: StarCountViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val progress by viewModel.progress.collectAsState()
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -88,6 +89,8 @@ fun StarCountScreen(
             if (uiState.finished) {
                 StarCountScoreCard(
                     score = uiState.score,
+                    bestScore = progress.bestScore,
+                    sessions = progress.sessions,
                     total = uiState.questions.size,
                     onRestart = viewModel::restart,
                 )
@@ -118,6 +121,13 @@ fun StarCountScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(8.dp),
+                )
+                Text(
+                    text = stringResource(R.string.progress_best_score_format, progress.bestScore, total),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 StarsCard(count = question.count)
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -312,6 +322,8 @@ private fun StarCountFeedbackCard(
 @Composable
 private fun StarCountScoreCard(
     score: Int,
+    bestScore: Int,
+    sessions: Int,
     total: Int,
     onRestart: () -> Unit,
 ) {
@@ -350,6 +362,16 @@ private fun StarCountScoreCard(
             Text(
                 text = stringResource(messageRes),
                 style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.progress_best_score_format, bestScore, total),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.progress_sessions_format, sessions),
+                style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
             Button(
