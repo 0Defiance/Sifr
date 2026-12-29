@@ -54,6 +54,7 @@
     <string name="recitation_recording">Enregistrement en cours…</string>
     <string name="recitation_voice_unavailable">La voix arabe n\'est pas disponible sur ce téléphone. Installe une voix arabe dans les réglages vocaux.</string>
     <string name="recitation_open_settings">Ouvrir les réglages du téléphone</string>
+    <string name="recitation_voice_disabled">La voix est désactivée dans les réglages.</string>
     <string name="recitation_record_permission_denied">Le micro n\'est pas autorisé. Tu peux quand même écouter et répéter à voix haute.</string>
     <string name="recitation_score_title">Récitation terminée !</string>
     <string name="recitation_score_format">Note : %1$d / %2$d</string>
@@ -88,8 +89,29 @@
     <string name="progress_last_note_format">Dernière note : %1$d / %2$d</string>
     <string name="progress_no_session">Aucune partie terminée pour l\'instant.</string>
 
-    <string name="placeholder_settings">Les réglages arrivent bientôt.</string>
-    <string name="placeholder_profiles">La gestion des profils arrive bientôt.</string>
+    <string name="settings_intro">Tes réglages sont enregistrés sur ce téléphone.</string>
+    <string name="settings_display_title">Affichage</string>
+    <string name="settings_transliteration_title">Afficher la prononciation</string>
+    <string name="settings_transliteration_desc">Montre la prononciation à côté du nom arabe dans les leçons et la récitation.</string>
+    <string name="settings_goal_title">Objectif du jour</string>
+    <string name="settings_goal_desc">Temps d\'apprentissage visé chaque jour.</string>
+    <string name="settings_goal_option_format">%1$d min</string>
+    <string name="settings_digit_model_title">Modèle de chiffres</string>
+    <string name="settings_digit_model_desc">Choisis l\'écriture affichée en premier.</string>
+    <string name="settings_digit_model_eastern">٠١٢٣ Oriental</string>
+    <string name="settings_digit_model_western">0123 Occidental</string>
+    <string name="settings_sound_title">Son et voix</string>
+    <string name="settings_sound_effects_title">Sons des exercices</string>
+    <string name="settings_sound_effects_desc">Joue un son quand la réponse est juste ou fausse.</string>
+    <string name="settings_voice_title">Voix du téléphone</string>
+    <string name="settings_voice_desc">Lit les chiffres à voix haute en arabe dans la récitation.</string>
+
+    <string name="profiles_title">Profils</string>
+    <string name="profiles_intro">Choisis un profil ou ajoute un prénom.</string>
+    <string name="profiles_active">Profil actif</string>
+    <string name="profiles_delete">Supprimer</string>
+    <string name="profiles_new_label">Prénom</string>
+    <string name="profiles_add">Ajouter</string>
 
     <string name="back">Retour</string>
 </resources>

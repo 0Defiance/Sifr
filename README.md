@@ -27,10 +27,11 @@ app/src/main/java/com/sifr/app/
     ├── games/           # écran Jeux et jeu Compter les étoiles
     ├── home/            # état, ViewModel et écran d'accueil
     ├── lessons/         # écran Leçons (chiffres 0 à 9)
+    ├── profiles/        # écran Profils (choix, ajout, suppression)
     ├── progress/        # écran Progression (résultats enregistrés)
     ├── recitation/      # mode récitation (écoute, enregistrement, score)
     ├── revision/        # quiz de révision (ViewModel et écran)
-    ├── sections/        # écrans en attente
+    ├── settings/        # écran Réglages et son ViewModel
     └── theme/           # couleurs, typographie, thème Material 3
 ```
 
@@ -51,4 +52,6 @@ L'APK est généré dans `app/build/outputs/apk/debug/app-debug.apk`.
 - Écran Jeux : jeu « Compter les étoiles » (5 manches, 4 réponses avec les deux écritures, retour immédiat et score), les autres jeux arrivent plus tard.
 - Progression locale (DataStore) : dernier score, meilleur score et nombre de parties pour Révision, Récitation et Compter les étoiles ; affichés dans les écrans et conservés après la fermeture de l'application.
 - Écran Progression : meilleur score, dernier score et nombre de parties pour Révision, Récitation et Compter les étoiles.
-- Écrans en attente : Profils, Réglages.
+- Écran Réglages : afficher ou masquer la prononciation, choix de l'objectif du jour (5, 10, 15 ou 20 min), modèle de chiffres affiché en premier (oriental ou occidental), sons des exercices, voix du téléphone ; pris en compte dans Leçons, Récitation, Révision, Jeu Compter les étoiles et Accueil.
+- Accueil : le temps fait aujourd'hui est mesuré sur le téléphone et remplace le temps fictif. Aucune limite de temps par jour : l'application est prévue pour les adultes.
+- Écran Profils : liste des profils locaux, choix du profil actif (affiché sur l'accueil), ajout et suppression (au moins un profil gardé).

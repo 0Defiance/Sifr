@@ -26,6 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -33,7 +35,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sifr.app.R
+import com.sifr.app.data.DigitModel
+import com.sifr.app.ui.settings.SettingsViewModel
 
 data class DigitLesson(
     val value: Int,
@@ -60,7 +65,10 @@ val digitLessons: List<DigitLesson> = listOf(
 @Composable
 fun LessonsScreen(
     onBack: () -> Unit,
+    viewModel: SettingsViewModel = viewModel(),
 ) {
+    val settings by viewModel.settings.collectAsState()
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -101,7 +109,11 @@ fun LessonsScreen(
                 LessonHeader()
             }
             items(digitLessons, key = { it.value }) { lesson ->
-                DigitCard(lesson = lesson)
+                DigitCard(
+                    lesson = lesson,
+                    showTransliteration = settings.showTransliteration,
+                    digitModel = settings.digitModel,
+                )
             }
         }
     }
@@ -189,7 +201,40 @@ private fun ScriptChip(
 }
 
 @Composable
-private fun DigitCard(lesson: DigitLesson) {
+private fun DigitCard(
+    lesson: DigitLesson,
+    showTransliteration: Boolean,
+    digitModel: DigitModel,
+) {
+    val easternFirst = digitModel == DigitModel.EASTERN
+    val firstDigit = if (easternFirst) lesson.easternDigit else lesson.westernDigit
+    val firstLabel = stringResource(
+        if (easternFirst) R.string.lesson_eastern_label_short else R.string.lesson_western_label_short,
+    )
+    val firstContainer = if (easternFirst) {
+        MaterialTheme.colorScheme.tertiaryContainer
+    } else {
+        MaterialTheme.colorScheme.secondaryContainer
+    }
+    val firstContent = if (easternFirst) {
+        MaterialTheme.colorScheme.onTertiaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    }
+    val secondDigit = if (easternFirst) lesson.westernDigit else lesson.easternDigit
+    val secondLabel = stringResource(
+        if (easternFirst) R.string.lesson_western_label_short else R.string.lesson_eastern_label_short,
+    )
+    val secondContainer = if (easternFirst) {
+        MaterialTheme.colorScheme.secondaryContainer
+    } else {
+        MaterialTheme.colorScheme.tertiaryContainer
+    }
+    val secondContent = if (easternFirst) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        MaterialTheme.colorScheme.onTertiaryContainer
+    }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -211,16 +256,16 @@ private fun DigitCard(lesson: DigitLesson) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 DigitGlyph(
-                    digit = lesson.easternDigit,
-                    label = stringResource(R.string.lesson_eastern_label_short),
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                    digit = firstDigit,
+                    label = firstLabel,
+                    containerColor = firstContainer,
+                    contentColor = firstContent,
                 )
                 DigitGlyph(
-                    digit = lesson.westernDigit,
-                    label = stringResource(R.string.lesson_western_label_short),
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    digit = secondDigit,
+                    label = secondLabel,
+                    containerColor = secondContainer,
+                    contentColor = secondContent,
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -228,14 +273,16 @@ private fun DigitCard(lesson: DigitLesson) {
                     text = lesson.arabicName,
                     style = MaterialTheme.typography.titleLarge,
                 )
-                Text(
-                    text = stringResource(
-                        R.string.lesson_transliteration_format,
-                        lesson.transliteration,
-                    ),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                if (showTransliteration) {
+                    Text(
+                        text = stringResource(
+                            R.string.lesson_transliteration_format,
+                            lesson.transliteration,
+                        ),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
         }
     }

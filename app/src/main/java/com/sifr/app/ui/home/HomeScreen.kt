@@ -250,7 +250,9 @@ private fun NextLessonCard(
 }
 
 @Composable
-private fun SectionGrid(onSectionClick: (SifrDestination) -> Unit) {
+private fun SectionGrid(
+    onSectionClick: (SifrDestination) -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SifrDestination.homeSections.chunked(2).forEach { rowItems ->
             Row(

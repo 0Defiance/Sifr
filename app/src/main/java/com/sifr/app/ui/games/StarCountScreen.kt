@@ -41,7 +41,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sifr.app.R
+import com.sifr.app.data.DigitModel
 import com.sifr.app.ui.lessons.digitLessons
+import com.sifr.app.ui.settings.SettingsViewModel
 import com.sifr.app.ui.theme.OnSuccessContainer
 import com.sifr.app.ui.theme.SuccessContainer
 
@@ -50,9 +52,11 @@ import com.sifr.app.ui.theme.SuccessContainer
 fun StarCountScreen(
     onBack: () -> Unit,
     viewModel: StarCountViewModel = viewModel(),
+    settingsViewModel: SettingsViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val progress by viewModel.progress.collectAsState()
+    val settings by settingsViewModel.settings.collectAsState()
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -138,6 +142,7 @@ fun StarCountScreen(
                                     option = option,
                                     question = question,
                                     state = uiState,
+                                    digitModel = settings.digitModel,
                                     onSelect = viewModel::selectAnswer,
                                     modifier = Modifier.weight(1f),
                                 )
@@ -229,6 +234,7 @@ private fun OptionCard(
     option: Int,
     question: StarCountQuestion,
     state: StarCountUiState,
+    digitModel: DigitModel,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -267,13 +273,14 @@ private fun OptionCard(
                 .padding(vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            val easternFirst = digitModel == DigitModel.EASTERN
             Text(
-                text = digit.easternDigit,
+                text = if (easternFirst) digit.easternDigit else digit.westernDigit,
                 style = MaterialTheme.typography.headlineLarge,
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = digit.westernDigit,
+                text = if (easternFirst) digit.westernDigit else digit.easternDigit,
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )

@@ -1,10 +1,13 @@
 package com.sifr.app.ui.revision
 
 import android.app.Application
+import android.media.AudioManager
+import android.media.ToneGenerator
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sifr.app.data.ActivityProgress
 import com.sifr.app.data.SifrProgress
+import com.sifr.app.data.SifrSettings
 import com.sifr.app.ui.lessons.DigitLesson
 import com.sifr.app.ui.lessons.digitLessons
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +41,15 @@ data class RevisionUiState(
 
 class RevisionViewModel(application: Application) : AndroidViewModel(application) {
     private val store = SifrProgress.get(application)
+    private val settingsStore = SifrSettings.get(application)
+    private var soundEnabled = true
+    private var toneGenerator: ToneGenerator? = null
+
+    init {
+        viewModelScope.launch {
+            settingsStore.settings.collect { soundEnabled = it.soundEnabled }
+        }
+    }
 
     private val _uiState = MutableStateFlow(RevisionUiState(questions = buildQuestions()))
     val uiState: StateFlow<RevisionUiState> = _uiState.asStateFlow()
@@ -54,6 +66,29 @@ class RevisionViewModel(application: Application) : AndroidViewModel(application
             selectedValue = value,
             score = if (correct) state.score + 1 else state.score,
         )
+        playFeedback(correct)
+    }
+
+    private fun playFeedback(correct: Boolean) {
+        if (!soundEnabled) return
+        try {
+            val generator = toneGenerator ?: ToneGenerator(AudioManager.STREAM_MUSIC, 70)
+                .also { toneGenerator = it }
+            generator.startTone(
+                if (correct) ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_NACK,
+                150,
+            )
+        } catch (_: Exception) {
+        }
+    }
+
+    override fun onCleared() {
+        try {
+            toneGenerator?.release()
+        } catch (_: Exception) {
+        }
+        toneGenerator = null
+        super.onCleared()
     }
 
     fun nextQuestion() {

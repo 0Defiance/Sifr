@@ -64,7 +64,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sifr.app.R
+import com.sifr.app.data.DigitModel
 import com.sifr.app.ui.lessons.DigitLesson
+import com.sifr.app.ui.settings.SettingsViewModel
 import java.io.File
 import java.util.Locale
 
@@ -77,36 +79,46 @@ private enum class RecordingPhase { Idle, Recording, Recorded }
 fun RecitationScreen(
     onBack: () -> Unit,
     viewModel: RecitationViewModel = viewModel(),
+    settingsViewModel: SettingsViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val progress by viewModel.progress.collectAsState()
+    val settings by settingsViewModel.settings.collectAsState()
     val context = LocalContext.current
 
     var ttsState by remember { mutableStateOf(TtsState.Loading) }
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
 
-    DisposableEffect(Unit) {
-        var engine: TextToSpeech? = null
-        engine = TextToSpeech(context) { status ->
-            val current = engine
-            if (status == TextToSpeech.SUCCESS && current != null) {
-                val result = current.setLanguage(Locale("ar"))
-                current.setSpeechRate(0.8f)
-                if (result == TextToSpeech.LANG_MISSING_DATA ||
-                    result == TextToSpeech.LANG_NOT_SUPPORTED
-                ) {
-                    ttsState = TtsState.Unavailable
+    DisposableEffect(settings.voiceEnabled) {
+        if (!settings.voiceEnabled) {
+            tts?.stop()
+            tts = null
+            ttsState = TtsState.Loading
+            onDispose {}
+        } else {
+            var engine: TextToSpeech? = null
+            engine = TextToSpeech(context) { status ->
+                val current = engine
+                if (status == TextToSpeech.SUCCESS && current != null) {
+                    val result = current.setLanguage(Locale("ar"))
+                    current.setSpeechRate(0.8f)
+                    if (result == TextToSpeech.LANG_MISSING_DATA ||
+                        result == TextToSpeech.LANG_NOT_SUPPORTED
+                    ) {
+                        ttsState = TtsState.Unavailable
+                    } else {
+                        tts = current
+                        ttsState = TtsState.Ready
+                    }
                 } else {
-                    tts = current
-                    ttsState = TtsState.Ready
+                    ttsState = TtsState.Unavailable
                 }
-            } else {
-                ttsState = TtsState.Unavailable
             }
-        }
-        onDispose {
-            engine?.stop()
-            engine?.shutdown()
+            onDispose {
+                engine?.stop()
+                engine?.shutdown()
+                tts = null
+            }
         }
     }
 
@@ -181,8 +193,14 @@ fun RecitationScreen(
                         .fillMaxWidth()
                         .height(8.dp),
                 )
-                RecitationDigitCard(digit = digit)
-                when (ttsState) {
+                RecitationDigitCard(
+                    digit = digit,
+                    showTransliteration = settings.showTransliteration,
+                    digitModel = settings.digitModel,
+                )
+                if (!settings.voiceEnabled) {
+                    VoiceDisabledCard()
+                } else when (ttsState) {
                     TtsState.Loading -> Button(
                         onClick = {},
                         enabled = false,
@@ -228,7 +246,34 @@ private fun ListenButtonContent() {
 }
 
 @Composable
-private fun RecitationDigitCard(digit: DigitLesson) {
+private fun RecitationDigitCard(
+    digit: DigitLesson,
+    showTransliteration: Boolean,
+    digitModel: DigitModel,
+) {
+    val easternFirst = digitModel == DigitModel.EASTERN
+    val firstDigit = if (easternFirst) digit.easternDigit else digit.westernDigit
+    val firstContainer = if (easternFirst) {
+        MaterialTheme.colorScheme.tertiaryContainer
+    } else {
+        MaterialTheme.colorScheme.secondaryContainer
+    }
+    val firstContent = if (easternFirst) {
+        MaterialTheme.colorScheme.onTertiaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    }
+    val secondDigit = if (easternFirst) digit.westernDigit else digit.easternDigit
+    val secondContainer = if (easternFirst) {
+        MaterialTheme.colorScheme.secondaryContainer
+    } else {
+        MaterialTheme.colorScheme.tertiaryContainer
+    }
+    val secondContent = if (easternFirst) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        MaterialTheme.colorScheme.onTertiaryContainer
+    }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -246,14 +291,14 @@ private fun RecitationDigitCard(digit: DigitLesson) {
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 RecitationGlyph(
-                    digit = digit.easternDigit,
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                    digit = firstDigit,
+                    containerColor = firstContainer,
+                    contentColor = firstContent,
                 )
                 RecitationGlyph(
-                    digit = digit.westernDigit,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    digit = secondDigit,
+                    containerColor = secondContainer,
+                    contentColor = secondContent,
                 )
             }
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -264,10 +309,12 @@ private fun RecitationDigitCard(digit: DigitLesson) {
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            Text(
-                text = stringResource(R.string.lesson_transliteration_format, digit.transliteration),
-                style = MaterialTheme.typography.bodyLarge,
-            )
+            if (showTransliteration) {
+                Text(
+                    text = stringResource(R.string.lesson_transliteration_format, digit.transliteration),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
         }
     }
 }
@@ -323,6 +370,24 @@ private fun VoiceUnavailableCard() {
                 Text(text = stringResource(R.string.recitation_open_settings))
             }
         }
+    }
+}
+
+@Composable
+private fun VoiceDisabledCard() {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ),
+    ) {
+        Text(
+            text = stringResource(R.string.recitation_voice_disabled),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(16.dp),
+        )
     }
 }
 
