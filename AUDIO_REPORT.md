@@ -1,45 +1,34 @@
 # Rapport audio
 
 ## زائد
-
-LL status 200 body <!DOCTYPE html> <html lang="en">   <head>     <meta charset="UTF-8">     <link rel="icon" href="/app/favicon.ico">     <meta name="viewport" content="width=device-width, initial-scale=1.0">     <title>Lingua Libre</title>     <script type="module" crossorigin src="/app/assets/index-DEditUx7.js"></script>     <link rel="stylesheet" crossorigin href="/app/assets/index-CDfOLSHh.css">   </head>   <bod
-
-Commons LL status 200 titles []
-
-Commons simple status 200 titles []
-
+- absent File:Ar-زائد.ogg
+- absent File:Ar-زائد.wav
+- absent File:Ar-زائد.oga
+- absent File:Ar-زائد.mp3
+- recherche: []
 ## ناقص
-
-LL status 200 body <!DOCTYPE html> <html lang="en">   <head>     <meta charset="UTF-8">     <link rel="icon" href="/app/favicon.ico">     <meta name="viewport" content="width=device-width, initial-scale=1.0">     <title>Lingua Libre</title>     <script type="module" crossorigin src="/app/assets/index-DEditUx7.js"></script>     <link rel="stylesheet" crossorigin href="/app/assets/index-CDfOLSHh.css">   </head>   <bod
-
-Commons LL status 200 titles []
-
-Commons simple status 200 titles []
-
+- absent File:Ar-ناقص.ogg
+- absent File:Ar-ناقص.wav
+- absent File:Ar-ناقص.oga
+- absent File:Ar-ناقص.mp3
+- recherche: []
 ## في
-
-LL status 200 body <!DOCTYPE html> <html lang="en">   <head>     <meta charset="UTF-8">     <link rel="icon" href="/app/favicon.ico">     <meta name="viewport" content="width=device-width, initial-scale=1.0">     <title>Lingua Libre</title>     <script type="module" crossorigin src="/app/assets/index-DEditUx7.js"></script>     <link rel="stylesheet" crossorigin href="/app/assets/index-CDfOLSHh.css">   </head>   <bod
-
-Commons LL status 200 titles []
-
-Commons simple status 200 titles ['File:السبحة والأنامل في الذكر سنتان إقراريتان.opus', 'File:فتاوى الرسول - T017 - دم الحيض في الثوب.ogg', 'File:LL-Q13955 (ara)-Zinou2go-الإخوان المسلمون في السياسة الانتخابية في مصر في مرحلة ما بعد مبارك.wav', 'File:Ar-في.ogg', 'File:Ar-في الأرجاء.ogg']
-
+- absent File:Ar-في.wav
+- absent File:Ar-في.oga
+- absent File:Ar-في.mp3
+- TROUVE File:Ar-في.ogg | CC BY 3.0 us | 13306 octets | https://upload.wikimedia.org/wikipedia/commons/4/40/Ar-%D9%81%D9%8A.ogg?utm_source=commons.wikimedia.org&utm_campaign=im
+- recherche: ['File:Ar-في الواقع.ogg', 'File:Ar-في.ogg', 'File:Ar-في الأرجاء.ogg', 'File:Ar-في كل أرجاء.ogg']
 ## على
-
-LL status 200 body <!DOCTYPE html> <html lang="en">   <head>     <meta charset="UTF-8">     <link rel="icon" href="/app/favicon.ico">     <meta name="viewport" content="width=device-width, initial-scale=1.0">     <title>Lingua Libre</title>     <script type="module" crossorigin src="/app/assets/index-DEditUx7.js"></script>     <link rel="stylesheet" crossorigin href="/app/assets/index-CDfOLSHh.css">   </head>   <bod
-
-Commons LL status 200 titles []
-
-Commons simple status 200 titles []
-
+- absent File:Ar-على.wav
+- absent File:Ar-على.oga
+- absent File:Ar-على.mp3
+- TROUVE File:Ar-على.ogg | CC BY 3.0 us | 17037 octets | https://upload.wikimedia.org/wikipedia/commons/f/f0/Ar-%D8%B9%D9%84%D9%89.ogg?utm_source=commons.wikimedia.org&utm_campa
+- recherche: ['File:Ar-على الأرجح.ogg', 'File:Ar-على طول.ogg', 'File:Ar-على.ogg', 'File:Ar-على الرغم.ogg', 'File:Ar-على وشك.ogg']
 ## يساوي
-
-LL status 200 body <!DOCTYPE html> <html lang="en">   <head>     <meta charset="UTF-8">     <link rel="icon" href="/app/favicon.ico">     <meta name="viewport" content="width=device-width, initial-scale=1.0">     <title>Lingua Libre</title>     <script type="module" crossorigin src="/app/assets/index-DEditUx7.js"></script>     <link rel="stylesheet" crossorigin href="/app/assets/index-CDfOLSHh.css">   </head>   <bod
-
-Commons LL status 200 titles []
-
-Commons simple status 200 titles []
-
-
+- absent File:Ar-يساوي.ogg
+- absent File:Ar-يساوي.wav
+- absent File:Ar-يساوي.oga
+- absent File:Ar-يساوي.mp3
+- recherche: []
 
 Python OK
