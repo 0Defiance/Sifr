@@ -16,6 +16,10 @@ val Turquoise = Color(0xFF1B9AAA)
 val TurquoiseContainer = Color(0xFFB9F1F7)
 val OnTurquoiseContainer = Color(0xFF00363D)
 
+val Success = Color(0xFF2E7D32)
+val SuccessContainer = Color(0xFFD6F2D7)
+val OnSuccessContainer = Color(0xFF103B13)
+
 val CreamBackground = Color(0xFFFFF8EE)
 val CreamSurface = Color(0xFFFFFBF5)
 val NightBackground = Color(0xFF17131F)

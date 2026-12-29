@@ -30,7 +30,20 @@
     <string name="lesson_western_digits">0123456789</string>
     <string name="lesson_transliteration_format">Prononciation : %1$s</string>
 
-    <string name="placeholder_revision">La révision de ce que tu as appris arrive bientôt.</string>
+    <string name="revision_question_format">Question %1$d / %2$d</string>
+    <string name="revision_score_format">Score : %1$d / %2$d</string>
+    <string name="revision_prompt_to_western">Trouve ce chiffre en chiffres occidentaux.</string>
+    <string name="revision_prompt_to_eastern">Trouve ce chiffre en chiffres orientaux.</string>
+    <string name="revision_correct">Bravo ! C\'est le chiffre %1$s (%2$s).</string>
+    <string name="revision_wrong">Non. La bonne réponse est %1$s (%2$s).</string>
+    <string name="revision_next">Question suivante</string>
+    <string name="revision_see_score">Voir le score</string>
+    <string name="revision_score_title">Quiz terminé !</string>
+    <string name="revision_score_perfect">Parfait, tout est juste !</string>
+    <string name="revision_score_good">Très bien !</string>
+    <string name="revision_score_retry">Continue à t\'entraîner.</string>
+    <string name="revision_restart">Recommencer</string>
+
     <string name="placeholder_recitation">Le mode récitation arrive bientôt.</string>
     <string name="placeholder_games">Les jeux pour s\'entraîner arrivent bientôt.</string>
     <string name="placeholder_progress">Ta progression détaillée arrive bientôt.</string>

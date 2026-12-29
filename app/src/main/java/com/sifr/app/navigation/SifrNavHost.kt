@@ -9,6 +9,7 @@ import com.sifr.app.R
 import com.sifr.app.ui.home.HomeScreen
 import com.sifr.app.ui.home.HomeViewModel
 import com.sifr.app.ui.lessons.LessonsScreen
+import com.sifr.app.ui.revision.RevisionScreen
 import com.sifr.app.ui.sections.SectionPlaceholderScreen
 
 @Composable
@@ -39,11 +40,7 @@ fun SifrNavHost() {
             LessonsScreen(onBack = { navController.popBackStack() })
         }
         composable(SifrDestination.Revision.route) {
-            SectionPlaceholderScreen(
-                title = SifrDestination.Revision.labelRes,
-                messageRes = R.string.placeholder_revision,
-                onBack = { navController.popBackStack() },
-            )
+            RevisionScreen(onBack = { navController.popBackStack() })
         }
         composable(SifrDestination.Recitation.route) {
             SectionPlaceholderScreen(
