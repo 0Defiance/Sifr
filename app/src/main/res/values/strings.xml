@@ -19,7 +19,17 @@
     <string name="section_progress">Progression</string>
     <string name="section_settings">Réglages</string>
 
-    <string name="placeholder_lessons">Les leçons sur les chiffres de 0 à 9 arrivent bientôt.</string>
+    <string name="lesson_module_label">Module 1</string>
+    <string name="lesson_digits_title">Les chiffres de 0 à 9</string>
+    <string name="lesson_digits_intro">Observe chaque chiffre dans les deux écritures et lis sa prononciation.</string>
+    <string name="lesson_eastern_label">Arabe oriental</string>
+    <string name="lesson_western_label">Arabe occidental</string>
+    <string name="lesson_eastern_label_short">Oriental</string>
+    <string name="lesson_western_label_short">Occidental</string>
+    <string name="lesson_eastern_digits">٠١٢٣٤٥٦٧٨٩</string>
+    <string name="lesson_western_digits">0123456789</string>
+    <string name="lesson_transliteration_format">Prononciation : %1$s</string>
+
     <string name="placeholder_revision">La révision de ce que tu as appris arrive bientôt.</string>
     <string name="placeholder_recitation">Le mode récitation arrive bientôt.</string>
     <string name="placeholder_games">Les jeux pour s\'entraîner arrivent bientôt.</string>

@@ -39,4 +39,5 @@ L'APK est généré dans `app/build/outputs/apk/debug/app-debug.apk`.
 ## État actuel
 
 - Version `0.1.0` : structure Kotlin + Jetpack Compose, thème clair/sombre, navigation et écran d'accueil.
-- Écrans en attente : Profils, Leçons, Révision, Récitation, Jeux, Progression, Réglages.
+- Écran Leçons : module 1 sur les chiffres de 0 à 9, avec formes orientale et occidentale, nom arabe et translittération.
+- Écrans en attente : Profils, Révision, Récitation, Jeux, Progression, Réglages.

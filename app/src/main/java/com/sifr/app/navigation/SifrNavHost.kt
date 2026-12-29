@@ -8,6 +8,7 @@ import androidx.navigation.compose.rememberNavController
 import com.sifr.app.R
 import com.sifr.app.ui.home.HomeScreen
 import com.sifr.app.ui.home.HomeViewModel
+import com.sifr.app.ui.lessons.LessonsScreen
 import com.sifr.app.ui.sections.SectionPlaceholderScreen
 
 @Composable
@@ -35,11 +36,7 @@ fun SifrNavHost() {
             )
         }
         composable(SifrDestination.Lessons.route) {
-            SectionPlaceholderScreen(
-                title = SifrDestination.Lessons.labelRes,
-                messageRes = R.string.placeholder_lessons,
-                onBack = { navController.popBackStack() },
-            )
+            LessonsScreen(onBack = { navController.popBackStack() })
         }
         composable(SifrDestination.Revision.route) {
             SectionPlaceholderScreen(
