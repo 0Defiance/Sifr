@@ -39,10 +39,11 @@ def screen(t):
 
 
 def lessons(t):
-    return t.replace(
-        'SifrAudio.instruction(it)',
-        'SifrAudio.vocab(it) ?: SifrAudio.vocabByArabic(note.arabic) ?: SifrAudio.instruction(it)',
-    )
+    pattern = r'note\.audioId\?\.let\s*\{\s*SifrAudio\.instruction\(it\)\s*\}'
+    replacement = '(note.audioId?.let { SifrAudio.vocab(it) } ?: SifrAudio.vocabByArabic(note.arabic) ?: SifrAudio.instruction(note.audioId.orEmpty()))'
+    t, n = re.subn(pattern, replacement, t)
+    changes.append("occurrences lecons : %d" % n)
+    return t
 
 
 base = "app/src/main/java/com/sifr/app/"

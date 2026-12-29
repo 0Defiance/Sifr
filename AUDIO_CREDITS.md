@@ -21,7 +21,16 @@ Source : jeu de données public **mohnasgbr/spoken-arabic-digits**
   - 8 : `ثمانية/eight-t-20.wav`
   - 9 : `تسعة/nine-t-23.wav`
 
-Le jeu de données mélange plusieurs dialectes arabes. Les fichiers choisis viennent en majorité d'un même locuteur (23), sauf 2, 5 et 8. À faire relire par un locuteur natif pour vérifier que la prononciation correspond à l'arabe standard (fusha) enseigné dans l'application.
+Le jeu de données mélange plusieurs dialectes arabes. Les fichiers choisis viennent en majorité d'un même locuteur (23), sauf 2, 5 et 8. À faire relire par un locuteur natif pour vérifier que la prononciation correspond à l'arabe standard (fusha) enseignée dans l'application.
+
+## Mots des opérations (hors ligne)
+
+Source : **Lingua Libre** (Wikimedia Commons), enregistrements de locuteurs natifs.
+
+- `ar_vocab_18.wav` — فِي (fois, ×) : `LL-Q13955 (ara)-Besma05-في.wav`, licence CC0.
+- `ar_vocab_19.wav` — عَلَى (divisé par, ÷) : `LL-Q13955 (ara)-Besma05-على.wav`, licence CC0.
+
+Mots sans enregistrement libre trouvé (Wikimedia Commons / Lingua Libre) : زَائِد (plus), نَاقِص (moins), يُسَاوِي (égale). Pour ces trois mots, l'application utilise encore la voix arabe du téléphone (TTS) en repli.
 
 ## Consignes
 
