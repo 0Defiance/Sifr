@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -24,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -31,11 +34,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -56,6 +61,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sifr.app.R
 import com.sifr.app.data.AppSettings
 import com.sifr.app.data.DigitModel
+import com.sifr.app.data.SifrAudio
+import com.sifr.app.ui.audio.rememberSifrSpeaker
 import com.sifr.app.ui.theme.OnSuccessContainer
 import com.sifr.app.ui.theme.SuccessContainer
 
@@ -279,6 +286,12 @@ private fun ModuleDetailScreen(
     onBack: () -> Unit,
     onComplete: () -> Unit,
 ) {
+    val speaker = rememberSifrSpeaker(settings.voiceEnabled, settings.speechRate)
+
+    LaunchedEffect(module.id) {
+        speaker.stop()
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -327,18 +340,24 @@ private fun ModuleDetailScreen(
                 }
             }
 
+            module.notes.forEach { note ->
+                val clip = note.audioId?.let { SifrAudio.instruction(it) }
+                NoteCard(
+                    note = note,
+                    showTransliteration = settings.showTransliteration,
+                    canListen = speaker.canPlay(clip),
+                    onListen = { speaker.playOrSpeak(clip, note.arabic) },
+                )
+            }
+
             module.numbers.forEach { number ->
+                val clip = SifrAudio.digit(number.value)
                 NumberCard(
                     number = number,
                     showTransliteration = settings.showTransliteration,
                     digitModel = settings.digitModel,
-                )
-            }
-
-            module.notes.forEach { note ->
-                NoteCard(
-                    note = note,
-                    showTransliteration = settings.showTransliteration,
+                    canListen = speaker.canPlay(clip),
+                    onListen = { speaker.playOrSpeak(clip, number.masculine.arabic) },
                 )
             }
 
@@ -375,6 +394,8 @@ private fun NumberCard(
     number: LessonNumber,
     showTransliteration: Boolean,
     digitModel: DigitModel,
+    canListen: Boolean,
+    onListen: () -> Unit,
 ) {
     val easternFirst = digitModel == DigitModel.EASTERN
     val firstDigit = if (easternFirst) number.eastern else number.western
@@ -467,6 +488,9 @@ private fun NumberCard(
                     }
                 }
             }
+            if (canListen) {
+                ListenButton(onClick = onListen)
+            }
         }
     }
 }
@@ -475,6 +499,8 @@ private fun NumberCard(
 private fun NoteCard(
     note: LessonNote,
     showTransliteration: Boolean,
+    canListen: Boolean,
+    onListen: () -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -509,7 +535,25 @@ private fun NoteCard(
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
+            if (canListen) {
+                ListenButton(onClick = onListen)
+            }
         }
+    }
+}
+
+@Composable
+private fun ListenButton(onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Icon(
+            imageVector = Icons.Filled.PlayArrow,
+            contentDescription = null,
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(text = stringResource(R.string.recitation_listen))
     }
 }
 

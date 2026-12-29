@@ -17,6 +17,7 @@ data class LessonNote(
     val french: String,
     val arabic: String,
     val transliteration: String,
+    val audioId: String? = null,
 )
 
 data class LessonModule(
@@ -45,8 +46,12 @@ private fun numbers(
     lessonNumber(value, withFeminine = feminineRange?.contains(value) == true)
 }
 
-private fun note(french: String, arabic: String, transliteration: String) =
-    LessonNote(french = french, arabic = arabic, transliteration = transliteration)
+private fun note(
+    french: String,
+    arabic: String,
+    transliteration: String,
+    audioId: String? = null,
+) = LessonNote(french = french, arabic = arabic, transliteration = transliteration, audioId = audioId)
 
 val lessonModules: List<LessonModule> = listOf(
     LessonModule(
@@ -54,6 +59,13 @@ val lessonModules: List<LessonModule> = listOf(
         title = "Les chiffres de 0 à 9",
         intro = "Observe chaque chiffre dans les deux écritures et lis sa prononciation.",
         numbers = numbers(0..9, feminineRange = 1..9),
+        notes = listOf(
+            note("Bienvenue !", "أَهْلًا وَسَهْلًا", "ahlan wa sahlan", audioId = "ins_01"),
+            note("Écoute bien", "اِسْمَع جَيِّدًا", "isma' jayyidan", audioId = "ins_02"),
+            note("Répète après moi", "رَدِّد بَعْدِي", "raddid ba'di", audioId = "ins_04"),
+            note("Encore une fois", "مَرَّة أُخْرَى", "marra oukhra", audioId = "ins_06"),
+            note("Lis le nombre", "اِقْرَأ الرَّقَم", "iqra' ar-raqam", audioId = "ins_15"),
+        ),
     ),
     LessonModule(
         id = 2,
@@ -130,11 +142,13 @@ val lessonModules: List<LessonModule> = listOf(
             note("plus (+) ", "زَائِد", "za'id"),
             note("moins (−)", "نَاقِص", "naqis"),
             note("égale (=)", "يُسَاوِي", "yousawi"),
+            note("Calcule", "اِحْسَب", "ihsab", audioId = "ins_25"),
             note("Additionne", "اِجْمَع", "ijma'"),
             note("Soustrais", "اِطْرَح", "itrah"),
             note("3 + 2 = 5", "ثَلَاثَة زَائِد اِثْنَان يُسَاوِي خَمْسَة", "thalatha za'id ithnan yousawi khamsa"),
             note("7 − 4 = 3", "سَبْعَة نَاقِص أَرْبَعَة يُسَاوِي ثَلَاثَة", "sab'a naqis arba'a yousawi thalatha"),
             note("10 + 10 = 20", "عَشَرَة زَائِد عَشَرَة يُسَاوِي عِشْرُونَ", "'achara za'id 'achara yousawi 'ichroun"),
+            note("Continue", "وَاصِل", "wasil", audioId = "ins_44"),
         ),
     ),
     LessonModule(
@@ -171,7 +185,7 @@ val lessonModules: List<LessonModule> = listOf(
         title = "Lire l'heure",
         intro = "Demander l'heure, dire l'heure et parler des durées.",
         notes = listOf(
-            note("Quelle heure est-il ?", "كَمِ السَّاعَة؟", "kam as-sa'a?"),
+            note("Quelle heure est-il ?", "كَمِ السَّاعَة؟", "kam as-sa'a?", audioId = "ins_13"),
             note("Il est une heure", "السَّاعَةُ الوَاحِدَة", "as-sa'a al-wahida"),
             note("Il est deux heures", "السَّاعَةُ الثَّانِيَة", "as-sa'a ath-thaniya"),
             note("Il est trois heures", "السَّاعَةُ الثَّالِثَة", "as-sa'a ath-thalitha"),

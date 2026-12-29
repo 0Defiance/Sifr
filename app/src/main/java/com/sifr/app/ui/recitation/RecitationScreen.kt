@@ -66,12 +66,13 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sifr.app.R
 import com.sifr.app.data.DigitModel
+import com.sifr.app.data.SifrAudio
+import com.sifr.app.ui.audio.SpeakerState
+import com.sifr.app.ui.audio.rememberSifrSpeaker
 import com.sifr.app.ui.lessons.DigitLesson
 import com.sifr.app.ui.settings.SettingsViewModel
 import java.io.File
 import java.util.Locale
-
-private enum class TtsState { Loading, Ready, Unavailable }
 
 private enum class RecordingPhase { Idle, Recording, Recorded }
 
@@ -87,45 +88,10 @@ fun RecitationScreen(
     val settings by settingsViewModel.settings.collectAsState()
     val context = LocalContext.current
 
-    var ttsState by remember { mutableStateOf(TtsState.Loading) }
-    var tts by remember { mutableStateOf<TextToSpeech?>(null) }
-    var voiceRetry by remember { mutableStateOf(0) }
+    val speaker = rememberSifrSpeaker(settings.voiceEnabled, settings.speechRate)
 
-    LaunchedEffect(tts, settings.speechRate) {
-        tts?.setSpeechRate(settings.speechRate)
-    }
-
-    DisposableEffect(settings.voiceEnabled, voiceRetry) {
-        if (!settings.voiceEnabled) {
-            tts?.stop()
-            tts = null
-            ttsState = TtsState.Loading
-            onDispose {}
-        } else {
-            var engine: TextToSpeech? = null
-            engine = TextToSpeech(context) { status ->
-                val current = engine
-                if (status == TextToSpeech.SUCCESS && current != null) {
-                    val result = current.setLanguage(Locale("ar"))
-                    current.setSpeechRate(settings.speechRate)
-                    if (result == TextToSpeech.LANG_MISSING_DATA ||
-                        result == TextToSpeech.LANG_NOT_SUPPORTED
-                    ) {
-                        ttsState = TtsState.Unavailable
-                    } else {
-                        tts = current
-                        ttsState = TtsState.Ready
-                    }
-                } else {
-                    ttsState = TtsState.Unavailable
-                }
-            }
-            onDispose {
-                engine?.stop()
-                engine?.shutdown()
-                tts = null
-            }
-        }
+    LaunchedEffect(uiState.currentIndex, uiState.finished) {
+        speaker.stop()
     }
 
     Scaffold(
@@ -204,29 +170,27 @@ fun RecitationScreen(
                     showTransliteration = settings.showTransliteration,
                     digitModel = settings.digitModel,
                 )
-                if (!settings.voiceEnabled) {
+                val digitClip = SifrAudio.digit(digit.value)
+                if (speaker.canPlay(digitClip)) {
+                    Button(
+                        onClick = { speaker.playOrSpeak(digitClip, digit.arabicName) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        ListenButtonContent()
+                    }
+                } else if (!settings.voiceEnabled) {
                     VoiceDisabledCard()
-                } else when (ttsState) {
-                    TtsState.Loading -> Button(
+                } else when (speaker.state) {
+                    SpeakerState.Loading -> Button(
                         onClick = {},
                         enabled = false,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         ListenButtonContent()
                     }
-                    TtsState.Ready -> Button(
-                        onClick = {
-                            tts?.speak(digit.arabicName, TextToSpeech.QUEUE_FLUSH, null, "recitation")
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        ListenButtonContent()
-                    }
-                    TtsState.Unavailable -> VoiceUnavailableCard(
-                        onRetry = {
-                            ttsState = TtsState.Loading
-                            voiceRetry++
-                        },
+                    SpeakerState.Ready -> {}
+                    SpeakerState.Unavailable -> VoiceUnavailableCard(
+                        onRetry = { speaker.retry() },
                     )
                 }
                 key(digit.value) {
@@ -234,7 +198,7 @@ fun RecitationScreen(
                 }
                 Button(
                     onClick = {
-                        tts?.stop()
+                        speaker.stop()
                         viewModel.onRepeated()
                     },
                     modifier = Modifier.fillMaxWidth(),
