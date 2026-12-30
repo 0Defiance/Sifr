@@ -23,6 +23,11 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Installer ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
       - name: Installer les dependances
         run: |
           pip install --no-cache-dir numpy soundfile pyarrow
@@ -44,7 +49,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add AUDIO_CV_REPORT.md AUDIO_CREDITS.md app/src/main/res/raw app/src/main/java/com/sifr/app/data/AudioLibrary.kt
-          git commit -m "Installe les sons زائد، ناقص، يساوي depuis Common Voice (CC0)" || echo "Rien a commiter"
+          git commit -m "Installe les sons du calcul depuis Common Voice (CC0)" || echo "Rien a commiter"
           git pull --rebase || true
           git push
 

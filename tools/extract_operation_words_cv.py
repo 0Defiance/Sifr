@@ -10,7 +10,6 @@ import traceback
 import urllib.parse
 import urllib.request
 
-import numpy as np
 import pyarrow.parquet as pq
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -260,7 +259,7 @@ def main():
         log("Lignes lues :", total_rows)
         for key, _f, ar in TARGETS:
             log("Mot {} : {} phrase(s) candidate(s)".format(ar, len(cands[key])))
-            for c in sorted(cands[key], key=lambda x: (len(x["words"]), -x["up"]))[:5]:
+            for c in sorted(cands[key], key=lambda x: (0 if tgt_norm["egal"] in x["words"] else 1, len(x["words"]), -x["up"]))[:5]:
                 log("  [{} mots] {} (up={}, down={}, {})".format(len(c["words"]), c["sentence"][:90], c["up"], c["down"], c["src"]))
 
         log("")
@@ -270,6 +269,7 @@ def main():
         vocab = proc.tokenizer.get_vocab()
         delim_id = vocab.get("|")
         blank_id = proc.tokenizer.pad_token_id if proc.tokenizer.pad_token_id is not None else 0
+        log("vocab : {} tokens, delim={}, blank={}".format(len(vocab), delim_id, blank_id))
 
         def filter_words(words):
             out = []
@@ -309,6 +309,8 @@ def main():
             alignment, scores = torchaudio.functional.forced_align(log_probs, t, blank=blank_id)
             spans = torchaudio.functional.merge_tokens(alignment[0], scores[0].exp())
             nonblank = [s for s in spans if s.token != blank_id]
+            log("    debug {} : {} tokens / {} cibles ; texte cible = {}".format(
+                cand["key"], len(nonblank), len(targets), " ".join(proc.tokenizer.convert_ids_to_tokens([int(x) for x in alignment[0] if int(x) != blank_id])[:80])))
             if len(nonblank) != len(targets):
                 raise RuntimeError("alignement {} tokens / {} cibles".format(len(nonblank), len(targets)))
             sf0 = nonblank[target_span[0]].start
@@ -325,7 +327,7 @@ def main():
         missing = []
         for key, fname, ar in TARGETS:
             ok = None
-            ordered = sorted(cands[key], key=lambda x: (len(x["words"]), -x["up"]))[:8]
+            ordered = sorted(cands[key], key=lambda x: (0 if tgt_norm["egal"] in x["words"] else 1, len(x["words"]), -x["up"]))[:8]
             for cand in ordered:
                 out = os.path.join(WORK, "clip_" + fname)
                 try:
@@ -335,7 +337,7 @@ def main():
                     log("OK {} : « {} » -> {:.2f}-{:.2f} s ({:.2f} s)".format(ar, cand["sentence"][:80], start, end, end - start))
                     break
                 except Exception as exc:
-                    log("  echec {} : {} | {}".format(ar, cand["sentence"][:60], str(exc)[:140]))
+                    log("  echec {} : {} | {}".format(ar, cand["sentence"][:60], str(exc)[:200]))
             if ok:
                 choices.append(ok)
             else:
