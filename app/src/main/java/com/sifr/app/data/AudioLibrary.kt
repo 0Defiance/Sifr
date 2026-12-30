@@ -10,8 +10,7 @@ import com.sifr.app.R
  * Les chiffres 0 a 9 viennent du jeu de donnees public mohnasgbr/spoken-arabic-digits
  * (Apache 2.0, locuteurs arabes natifs).
  * Les mots fi (18) et ala (19) viennent de Lingua Libre / Wikimedia Commons (CC0).
- * Les autres mots n'ont pas encore d'enregistrement libre : sign() renvoie null
- * et l'application se replie sur la voix arabe du telephone (TTS).
+ * Les mots زائد (16), ناقص (17) et يساوي (20) viennent de Common Voice (Mozilla, CC0).
  * Voir AUDIO_CREDITS.md.
  */
 object SifrAudio {
@@ -33,16 +32,21 @@ object SifrAudio {
     /** Son enregistre du mot d'un signe, ou null si absent. */
     @RawRes
     fun sign(sign: ArithmeticSign): Int? = when (sign) {
+        ArithmeticSign.PLUS -> R.raw.ar_vocab_16
+        ArithmeticSign.MINUS -> R.raw.ar_vocab_17
         ArithmeticSign.TIMES -> R.raw.ar_vocab_18
         ArithmeticSign.DIVIDE -> R.raw.ar_vocab_19
-        else -> null
+        ArithmeticSign.EQUALS -> R.raw.ar_vocab_20
     }
 
-    /** Son enregistre par identifiant de note (ex. "ar_vocab_18"). */
+    /** Son enregistre par identifiant de note (ex. "ar_vocab_16"). */
     @RawRes
     fun vocab(id: String): Int? = when (id) {
+        "ar_vocab_16" -> R.raw.ar_vocab_16
+        "ar_vocab_17" -> R.raw.ar_vocab_17
         "ar_vocab_18" -> R.raw.ar_vocab_18
         "ar_vocab_19" -> R.raw.ar_vocab_19
+        "ar_vocab_20" -> R.raw.ar_vocab_20
         else -> null
     }
 

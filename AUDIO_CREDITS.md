@@ -34,4 +34,14 @@ Mots sans enregistrement libre trouvé (Wikimedia Commons / Lingua Libre) : زَ
 
 ## Consignes
 
-Aucun enregistrement validé pour l'instant. L'application utilise la voix arabe du téléphone (TTS) en repli.
+La voix arabe du téléphone (TTS) reste un repli si un son manque.
+
+Source des trois mots (زَائِد, نَاقِص, يُسَاوِي) : **Mozilla Common Voice** (arabe),
+enregistrements de locuteurs natifs, licence **CC0** (<https://commonvoice.mozilla.org/>).
+Le mot est decoupe dans une phrase lue par un locuteur (alignement automatique).
+
+- `ar_vocab_16.wav` — زائد (plus) : phrase « واحد زائد اثنان يساوي ثلاثة. », locuteur a63fea39, de 2.53 s a 2.99 s.
+- `ar_vocab_17.wav` — ناقص (moins) : phrase « كل زائد ناقص », locuteur 1ebda36c, de 1.82 s a 2.27 s.
+- `ar_vocab_20.wav` — يساوي (egal) : phrase « واحد زائد اثنان يساوي ثلاثة. », locuteur a63fea39, de 3.69 s a 4.15 s.
+
+Les cinq mots des operations ont maintenant un enregistrement libre. L'application utilise la voix arabe du telephone (TTS) en repli si un son manque.

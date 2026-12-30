@@ -20,11 +20,11 @@ fichiers : 7
   validation-00000-of-00001.parquet : 90938 lignes lues
 Lignes lues : 90938
 Mot زائد : 11 phrase(s) candidate(s)
+  [5 mots] واحد زائد اثنان يساوي ثلاثة. (up=1, down=0, common_voice_ar_21374240.mp3)
+  [5 mots] واحد زائد اثنان يساوي ثلاثة. (up=1, down=0, common_voice_ar_22769484.mp3)
   [3 mots] كل زائد ناقص (up=2, down=0, common_voice_ar_24156722.mp3)
   [3 mots] كل زائد ناقص (up=0, down=0, common_voice_ar_24177298.mp3)
   [5 mots] ما هو إثنان زائد إثنان؟ (up=2, down=0, common_voice_ar_28010892.mp3)
-  [5 mots] واحد زائد اثنان يساوي ثلاثة. (up=1, down=0, common_voice_ar_21374240.mp3)
-  [5 mots] واحد زائد اثنان يساوي ثلاثة. (up=1, down=0, common_voice_ar_22769484.mp3)
 Mot ناقص : 7 phrase(s) candidate(s)
   [3 mots] كل زائد ناقص (up=2, down=0, common_voice_ar_24156722.mp3)
   [3 mots] كل زائد ناقص (up=0, down=0, common_voice_ar_24177298.mp3)
@@ -37,24 +37,16 @@ Mot يساوي : 3 phrase(s) candidate(s)
   [9 mots] أي رقم لا يساوي الصفر يتم رفعه للأس صفر (up=0, down=0, common_voice_ar_37878334.mp3)
 
 ## Alignement force et decoupage
-  echec زائد : كل زائد ناقص | [Errno 2] No such file or directory: 'ffmpeg'
-  echec زائد : كل زائد ناقص | [Errno 2] No such file or directory: 'ffmpeg'
-  echec زائد : ما هو إثنان زائد إثنان؟ | [Errno 2] No such file or directory: 'ffmpeg'
-  echec زائد : واحد زائد اثنان يساوي ثلاثة. | [Errno 2] No such file or directory: 'ffmpeg'
-  echec زائد : واحد زائد اثنان يساوي ثلاثة. | [Errno 2] No such file or directory: 'ffmpeg'
-  echec زائد : ما هو إثنان زائد إثنان؟ | [Errno 2] No such file or directory: 'ffmpeg'
-  echec زائد : لا يوجد تعقّل زائد عن الحاجة. | [Errno 2] No such file or directory: 'ffmpeg'
-  echec زائد : وَقَالَ بَعْضُ الْبُلَغَاءِ زَائِدُ الْإِمْهَالِ رَائِدُ الْ | [Errno 2] No such file or directory: 'ffmpeg'
-  echec ناقص : كل زائد ناقص | [Errno 2] No such file or directory: 'ffmpeg'
-  echec ناقص : كل زائد ناقص | [Errno 2] No such file or directory: 'ffmpeg'
-  echec ناقص : جسدي ناقص وحبك نام | [Errno 2] No such file or directory: 'ffmpeg'
-  echec ناقص : ناقص العقل من يعارض مرءا | [Errno 2] No such file or directory: 'ffmpeg'
-  echec ناقص : ناقص العقل من يعارض مرءا | [Errno 2] No such file or directory: 'ffmpeg'
-  echec ناقص : إذا ما هجاني ناقص لا أجيبه | [Errno 2] No such file or directory: 'ffmpeg'
-  echec ناقص : إذا ما هجاني ناقص لا أجيبه | [Errno 2] No such file or directory: 'ffmpeg'
-  echec يساوي : واحد زائد اثنان يساوي ثلاثة. | [Errno 2] No such file or directory: 'ffmpeg'
-  echec يساوي : واحد زائد اثنان يساوي ثلاثة. | [Errno 2] No such file or directory: 'ffmpeg'
-  echec يساوي : أي رقم لا يساوي الصفر يتم رفعه للأس صفر | [Errno 2] No such file or directory: 'ffmpeg'
-NON INSTALLE : mots sans extrait : زائد, ناقص, يساوي
+vocab : 51 tokens, delim=4, blank=0
+    debug plus : 27 tokens / 27 cibles ; texte cible = و ا ا ح ح د | | ز ا ي د | | ا ث ن ا ا ن | | ي س ا و ي | | ث ل ا ا ث ه
+OK زائد : « واحد زائد اثنان يساوي ثلاثة. » -> 2.53-2.99 s (0.46 s)
+    debug moins : 12 tokens / 12 cibles ; texte cible = ك ل ل | | | ز ا ا ي د | | ن ا ق ص
+OK ناقص : « كل زائد ناقص » -> 1.82-2.27 s (0.44 s)
+    debug egal : 27 tokens / 27 cibles ; texte cible = و ا ا ح ح د | | ز ا ي د | | ا ث ن ا ا ن | | ي س ا و ي | | ث ل ا ا ث ه
+OK يساوي : « واحد زائد اثنان يساوي ثلاثة. » -> 3.69-4.15 s (0.46 s)
+Installe ar_vocab_16.wav : 17390 octets
+Installe ar_vocab_17.wav : 16750 octets
+Installe ar_vocab_20.wav : 17422 octets
+INSTALLE : les 3 sons sont dans app/src/main/res/raw.
 
-Resultat : aucune installation.
+Resultat : 3 sons installes.
