@@ -10,6 +10,7 @@ on:
       - '.github/workflows/probe-sources2.yml'
       - '.github/workflows/probe-sources3.yml'
       - '.github/workflows/probe-sources4.yml'
+      - '.github/workflows/probe-sources5.yml'
   workflow_dispatch:
 
 permissions:
