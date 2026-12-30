@@ -34,20 +34,6 @@ Source : **Lingua Libre** (Wikimedia Commons), enregistrements de locuteurs nati
 
 ### زَائِد, نَاقِص et يُسَاوِي
 
-Source : **Mozilla Common Voice** (arabe), enregistrements de locuteurs natifs,
-licence **CC0** (<https://commonvoice.mozilla.org/>).
-Le mot est découpé dans une phrase lue par un locuteur (alignement automatique).
-
-- `ar_vocab_16.wav` — زائد (plus) : phrase « وأحد زائد اثنان يساوي ثلاثة. », locuteur `a63fea39`, de 2.53 s à 2.99 s.
-- `ar_vocab_17.wav` — ناقص (moins) : phrase « كل زائد ناقص », locuteur `1ebda36c`, de 1.82 s à 2.27 s.
-- `ar_vocab_20.wav` — يساوي (égal) : phrase « وأحد زائد اثنان يساوي ثلاثة. », locuteur `a63fea39`, de 3.69 s à 4.15 s.
-
-Les cinq mots des opérations ont maintenant un enregistrement libre. L'application utilise la voix arabe du téléphone (TTS) en repli si un son manque.
-
-## Consignes
-
-La voix arabe du téléphone (TTS) reste un repli si un son manque. À faire réécouter par un locuteur natif avant de publier une version finale.
-
 Source des trois mots (زَائِد, نَاقِص, يُسَاوِي) : **Mozilla Common Voice** (arabe),
 enregistrements de locuteurs natifs, licence **CC0** (<https://commonvoice.mozilla.org/>).
 Le mot est decoupe dans une phrase lue par un locuteur (alignement automatique).
@@ -57,3 +43,6 @@ Le mot est decoupe dans une phrase lue par un locuteur (alignement automatique).
 - `ar_vocab_20.wav` — يساوي (egal) : phrase « واحد زائد اثنان يساوي ثلاثة. », locuteur a63fea39, de 3.69 s a 4.15 s.
 
 Les cinq mots des operations ont maintenant un enregistrement libre. L'application utilise la voix arabe du telephone (TTS) en repli si un son manque.
+## Consignes
+
+La voix arabe du téléphone (TTS) reste un repli si un son manque. À faire réécouter par un locuteur natif avant de publier une version finale.
