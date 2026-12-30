@@ -8,6 +8,7 @@ on:
       - 'AUDIO_*'
       - '.github/workflows/fetch-operation-words.yml'
       - '.github/workflows/probe-sources2.yml'
+      - '.github/workflows/probe-sources3.yml'
   workflow_dispatch:
 
 permissions:
