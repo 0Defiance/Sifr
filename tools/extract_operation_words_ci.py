@@ -57,6 +57,22 @@ def normalize(s):
     return " ".join(words)
 
 
+BW_MAP = {
+    "'": "\u0621", ">": "\u0623", "<": "\u0625", "|": "\u0622", "&": "\u0624", "}": "\u0626",
+    "A": "\u0627", "b": "\u0628", "p": "\u0629", "t": "\u062a", "v": "\u062b", "j": "\u062c",
+    "H": "\u062d", "x": "\u062e", "d": "\u062f", "*": "\u0630", "r": "\u0631", "z": "\u0632",
+    "s": "\u0633", "$": "\u0634", "S": "\u0635", "D": "\u0636", "T": "\u0637", "Z": "\u0638",
+    "E": "\u0639", "g": "\u063a", "_": "", "f": "\u0641", "q": "\u0642", "k": "\u0643",
+    "l": "\u0644", "m": "\u0645", "n": "\u0646", "h": "\u0647", "w": "\u0648", "y": "\u064a",
+    "Y": "\u0649", "a": "", "u": "", "i": "", "~": "", "F": "", "N": "", "K": "", "o": "",
+}
+
+
+def bw_to_arabic(s):
+    out = "".join(BW_MAP.get(ch, ch) for ch in s)
+    return normalize(out)
+
+
 def parse_textgrid(path):
     with open(path, "r", encoding="utf-8", errors="replace") as handle:
         text = handle.read()
@@ -246,17 +262,6 @@ def run():
                 elif low.endswith(".txt") and ("trans" in dirpath.lower() or "trans" in low):
                     transcripts.append(full)
         log("Fichiers wav :", len(wavs), "| TextGrid :", len(textgrids), "| transcriptions texte :", len(transcripts))
-        for tp in transcripts[:3]:
-            log("Extrait de", os.path.relpath(tp, extract_dir))
-            try:
-                with open(tp, "r", encoding="utf-8", errors="replace") as f:
-                    for _ in range(8):
-                        line = f.readline()
-                        if not line:
-                            break
-                        log("  " + line.rstrip()[:160])
-            except OSError as exc:
-                log("  erreur lecture :", exc)
         occs = {key: [] for key, _f, _a in TARGETS}
         tgt_norm = {key: normalize(ar) for key, _f, ar in TARGETS}
         parsed = 0
@@ -271,13 +276,13 @@ def run():
                 continue
             if tiers:
                 parsed += 1
-            if sample_logged < 2 and tiers:
+            if sample_logged < 1 and tiers:
                 sample_logged += 1
                 log("Exemple TextGrid", os.path.basename(tg), "tiers :", ", ".join(t[0] for t in tiers))
-                shown = 0
                 for tname, ints in tiers:
+                    shown = 0
                     for a, b, tx in ints:
-                        if tx.strip() and shown < 6:
+                        if tx.strip() and shown < 4:
                             log("  [{}] {:.2f}-{:.2f} : {}".format(tname, a, b, tx[:80]))
                             shown += 1
             for tname, ints in tiers:
@@ -285,8 +290,9 @@ def run():
                     if not tx.strip():
                         continue
                     nt = normalize(tx)
+                    nb = bw_to_arabic(tx)
                     for key, _fn, ar in TARGETS:
-                        if nt == tgt_norm[key]:
+                        if nt == tgt_norm[key] or nb == tgt_norm[key]:
                             dur = b - a
                             if dur < 0.15 or dur > 3.0:
                                 continue
