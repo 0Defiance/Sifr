@@ -16,7 +16,6 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 RAW = os.path.join(ROOT, "app", "src", "main", "res", "raw")
 LIB = os.path.join(ROOT, "app", "src", "main", "java", "com", "sifr", "app", "data", "AudioLibrary.kt")
 CREDITS = os.path.join(ROOT, "AUDIO_CREDITS.md")
-REPORT = os.path.join(ROOT, "AUDIO_CV_REPORT.md")
 WORK = "/tmp/cv"
 DS = "MohamedRashad/common-voice-18-arabic"
 MODEL_NAME = "jonatasgrosman/wav2vec2-large-xlsr-53-arabic"
@@ -27,12 +26,9 @@ TARGETS = [
     ("egal", "ar_vocab_20.wav", "يساوي"),
 ]
 
-lines = []
-
 
 def log(*parts):
     text = " ".join(str(p) for p in parts)
-    lines.append(text)
     print(text)
 
 
@@ -190,8 +186,23 @@ def install(choices):
     old_note = "Mots sans enregistrement libre trouvés (Wikimedia Commons / Lingua Libre) : زَائِد (plus), نَاقِص (moins), يُسَاوِي (égale). Pour ces trois mots, l'application utilise encore la voix arabe du téléphone (TTS) en repli."
     if old_note in credits:
         credits = credits.replace(old_note, new_note)
+    elif "**Mozilla Common Voice**" in credits:
+        start = credits.find("**Mozilla Common Voice**")
+        head_start = credits.rfind("\n### ", 0, start)
+        head_start = head_start + 1 if head_start != -1 else start
+        head_end = credits.find("\n", head_start)
+        heading = credits[head_start:head_end] if head_end != -1 else "### Common Voice"
+        end = credits.find("\n## ", start)
+        if end == -1:
+            end = len(credits)
+        credits = credits[:head_start] + heading + "\n\n" + new_note + credits[end:]
     else:
         credits = credits.rstrip() + "\n\n" + new_note + "\n"
+    cons = credits.find("\n## Consignes")
+    if cons != -1:
+        extra = credits.find("Source des trois mots", cons)
+        if extra != -1:
+            credits = credits[:extra].rstrip() + "\n"
     old_consigne = "## Consignes\n\nAucun enregistrement validé pour l'instant. L'application utilise la voix arabe du téléphone (TTS) en repli."
     new_consigne = "## Consignes\n\nLa voix arabe du téléphone (TTS) reste un repli si un son manque."
     credits = credits.replace(old_consigne, new_consigne)
@@ -352,11 +363,6 @@ def main():
         log("ERREUR :")
         log(traceback.format_exc())
         installed = 0
-    lines.insert(0, "# Extraction des mots des operations depuis Common Voice\n")
-    lines.append("")
-    lines.append("Resultat : " + ("3 sons installes." if installed else "aucune installation."))
-    with open(REPORT, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a", encoding="utf-8") as f:
