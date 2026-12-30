@@ -44,11 +44,11 @@ jobs:
         id: extract
         run: python3 tools/extract_operation_words_cv.py
 
-      - name: Commiter le rapport et les sons
+      - name: Commiter les sons et les credits
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add AUDIO_CV_REPORT.md AUDIO_CREDITS.md app/src/main/res/raw app/src/main/java/com/sifr/app/data/AudioLibrary.kt
+          git add AUDIO_CREDITS.md app/src/main/res/raw app/src/main/java/com/sifr/app/data/AudioLibrary.kt
           git commit -m "Installe les sons du calcul depuis Common Voice (CC0)" || echo "Rien a commiter"
           git pull --rebase || true
           git push
