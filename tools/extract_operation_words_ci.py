@@ -12,6 +12,7 @@ import sys
 import time
 import traceback
 import zipfile
+from collections import Counter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 RAW = os.path.join(ROOT, "app", "src", "main", "res", "raw")
@@ -71,6 +72,18 @@ BW_MAP = {
 def bw_to_arabic(s):
     out = "".join(BW_MAP.get(ch, ch) for ch in s)
     return normalize(out)
+
+
+def edit_distance(a, b):
+    if a == b:
+        return 0
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
 
 
 def parse_textgrid(path):
@@ -250,7 +263,6 @@ def run():
             log("Archive extraite.")
         wavs = {}
         textgrids = []
-        transcripts = []
         for dirpath, _dirs, files in os.walk(extract_dir):
             for name in files:
                 low = name.lower()
@@ -259,13 +271,11 @@ def run():
                     wavs.setdefault(os.path.splitext(name)[0].lower(), full)
                 elif low.endswith(".textgrid"):
                     textgrids.append(full)
-                elif low.endswith(".txt") and ("trans" in dirpath.lower() or "trans" in low):
-                    transcripts.append(full)
-        log("Fichiers wav :", len(wavs), "| TextGrid :", len(textgrids), "| transcriptions texte :", len(transcripts))
+        log("Fichiers wav :", len(wavs), "| TextGrid :", len(textgrids))
         occs = {key: [] for key, _f, _a in TARGETS}
         tgt_norm = {key: normalize(ar) for key, _f, ar in TARGETS}
+        raw_freq = Counter()
         parsed = 0
-        sample_logged = 0
         for tg in textgrids:
             base = os.path.splitext(os.path.basename(tg))[0].lower()
             wav = wavs.get(base)
@@ -276,36 +286,31 @@ def run():
                 continue
             if tiers:
                 parsed += 1
-            if sample_logged < 1 and tiers:
-                sample_logged += 1
-                log("Exemple TextGrid", os.path.basename(tg), "tiers :", ", ".join(t[0] for t in tiers))
-                for tname, ints in tiers:
-                    shown = 0
-                    for a, b, tx in ints:
-                        if tx.strip() and shown < 4:
-                            log("  [{}] {:.2f}-{:.2f} : {}".format(tname, a, b, tx[:80]))
-                            shown += 1
             for tname, ints in tiers:
+                if "word" not in tname.lower():
+                    continue
                 for a, b, tx in ints:
                     if not tx.strip():
                         continue
-                    nt = normalize(tx)
-                    nb = bw_to_arabic(tx)
+                    tok = tx.strip()
+                    raw_freq[tok] += 1
+                    nt = normalize(tok)
+                    nb = bw_to_arabic(tok)
                     for key, _fn, ar in TARGETS:
                         if nt == tgt_norm[key] or nb == tgt_norm[key]:
                             dur = b - a
                             if dur < 0.15 or dur > 3.0:
                                 continue
-                            exact = strip_marks(tx) == ar
+                            exact = strip_marks(tok) == ar
                             score = (2.0 if exact else 0.0) - abs(dur - 0.7)
                             occs[key].append({
                                 "key": key, "arabic": ar, "score": score,
-                                "start": a, "end": b, "text": tx.strip(),
+                                "start": a, "end": b, "text": tok,
                                 "wav": wav, "wav_name": os.path.basename(wav) if wav else "?",
                                 "folder": os.path.basename(os.path.dirname(wav)) if wav else "?",
                                 "tier": tname, "exact": exact, "dur": dur,
                             })
-        log("TextGrid lus avec intervalles :", parsed)
+        log("TextGrid lus avec intervalles :", parsed, "| mots uniques :", len(raw_freq))
         for key, _fn, ar in TARGETS:
             items = sorted(occs[key], key=lambda o: -o["score"])
             log("")
@@ -314,6 +319,21 @@ def run():
                 log("  {} | {} | {:.2f}-{:.2f} s | score {:.2f} | {} | {}".format(
                     item["wav_name"], item["folder"], item["start"], item["end"], item["score"],
                     item["text"], "exact" if item["exact"] else "normalise"))
+            tn = tgt_norm[key]
+            close = []
+            for tok, count in raw_freq.items():
+                w = bw_to_arabic(tok) or normalize(tok)
+                if not w or " " in w:
+                    continue
+                d = edit_distance(w, tn)
+                if d <= 2:
+                    close.append((d, -count, w, tok, count))
+            close.sort()
+            log("  Voisins : " + ", ".join("{} ({} x{})".format(w, tok, c) for _d, _c, w, tok, c in close[:12]))
+            pats = {"plus": ["zA", "zaA", "zAy"], "moins": ["nAq", "naAq"], "egal": ["sAw", "sw", "sy" ]}[key]
+            sub = [(tok, c) for tok, c in raw_freq.items() if any(p in tok for p in pats)]
+            sub.sort(key=lambda x: -x[1])
+            log("  Sous-chaines : " + ", ".join("{} x{}".format(tok, c) for tok, c in sub[:20]))
         choices = []
         missing = []
         for key, fname, ar in TARGETS:
