@@ -9,6 +9,7 @@ on:
       - '.github/workflows/fetch-operation-words.yml'
       - '.github/workflows/probe-sources2.yml'
       - '.github/workflows/probe-sources3.yml'
+      - '.github/workflows/probe-sources4.yml'
   workflow_dispatch:
 
 permissions:

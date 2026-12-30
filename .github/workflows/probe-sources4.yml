@@ -1,0 +1,31 @@
+name: Sonde 4 Tatoeba
+
+on:
+  push:
+    paths:
+      - 'tools/probe_sources4.py'
+      - '.github/workflows/probe-sources4.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Sonder Tatoeba
+        run: python3 tools/probe_sources4.py
+
+      - name: Commiter le rapport
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add AUDIO_SOURCES4_REPORT.md
+          git commit -m "Rapport de la sonde 4" || echo "Rien a commiter"
+          git pull --rebase || true
+          git push
