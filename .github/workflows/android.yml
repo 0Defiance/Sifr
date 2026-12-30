@@ -6,13 +6,7 @@ on:
     paths-ignore:
       - 'tools/**'
       - 'AUDIO_*'
-      - '.github/workflows/fetch-operation-words.yml'
-      - '.github/workflows/probe-sources2.yml'
-      - '.github/workflows/probe-sources3.yml'
-      - '.github/workflows/probe-sources4.yml'
-      - '.github/workflows/probe-sources5.yml'
-      - '.github/workflows/probe-sources6.yml'
-      - '.github/workflows/cv-extract.yml'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
